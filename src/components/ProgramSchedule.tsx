@@ -1,7 +1,7 @@
 import { Clock } from "lucide-react";
 
 const schedule = [
-  { time: "06:00", title: "Buenos Días Canal 9", category: "Matinal", live: true },
+  { time: "06:00", title: "Buenos Días CuencasTV", category: "Matinal", live: true },
   { time: "09:00", title: "La Mañana en Casa", category: "Magazine", live: false },
   { time: "12:00", title: "Noticias del Mediodía", category: "Informativo", live: false },
   { time: "14:00", title: "Sabores de Mi Tierra", category: "Cocina", live: false },
