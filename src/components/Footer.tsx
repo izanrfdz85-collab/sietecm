@@ -36,7 +36,7 @@ const Footer = () => {
         </div>
 
         <div className="mt-12 pt-6 border-t border-border text-center text-xs text-muted-foreground">
-          © 2026 Canal 9. Todos los derechos reservados.
+          © 2026 CuencasTV. Todos los derechos reservados.
         </div>
       </div>
     </footer>
