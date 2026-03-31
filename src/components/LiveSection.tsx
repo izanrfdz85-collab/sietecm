@@ -3,7 +3,7 @@ const LiveSection = () => {
     <section id="envivo" className="bg-card py-16">
       <div className="container mx-auto px-4">
         <div className="flex items-center gap-3 mb-8">
-          <h2 className="text-4xl md:text-5xl font-display">EN VIVO</h2>
+          <h2 className="text-4xl md:text-5xl font-display">EN DIRECTO</h2>
           <span className="flex items-center gap-1.5 bg-destructive/20 text-destructive text-sm font-bold px-3 py-1 rounded-full animate-pulse">
             <span className="w-2 h-2 bg-destructive rounded-full" />
             DIRECTO
