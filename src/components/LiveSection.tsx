@@ -10,7 +10,7 @@ const LiveSection = () => {
           </span>
         </div>
 
-        <div className="rounded-lg overflow-hidden bg-background aspect-video">
+        <div className="rounded-lg overflow-hidden bg-background aspect-video max-w-4xl mx-auto">
           <iframe
             src="https://player.twitch.tv/?channel=casmedia_&parent=id-preview--232aa6a0-21c7-4b50-814c-25d4fcd7460c.lovable.app&parent=cuencastv.lovable.app&parent=localhost"
             height="100%"
