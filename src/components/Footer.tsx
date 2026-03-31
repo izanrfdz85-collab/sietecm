@@ -7,8 +7,8 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div>
             <div className="flex items-center gap-2 mb-4">
-              <img src={logo} alt="Canal 9" width={32} height={32} />
-              <span className="font-display text-xl">CANAL 9</span>
+              <img src={logo} alt="CuencasTV" width={32} height={32} />
+              <span className="font-display text-xl">CUENCASTV</span>
             </div>
             <p className="text-sm text-muted-foreground">
               Tu canal de televisión favorito. Entretenimiento, noticias y mucho más, las 24 horas del día.
