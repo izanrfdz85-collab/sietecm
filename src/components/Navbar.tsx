@@ -45,11 +45,12 @@ const Navbar = () => {
         <div className="md:hidden bg-card border-b border-border px-4 pb-4">
           {navLinks.map((link) => (
             <a
-              key={link}
-              href="#"
+              key={link.label}
+              href={link.href}
+              onClick={() => setOpen(false)}
               className="block py-2 text-sm text-muted-foreground hover:text-primary transition-colors"
             >
-              {link}
+              {link.label}
             </a>
           ))}
         </div>
