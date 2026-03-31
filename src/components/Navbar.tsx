@@ -2,7 +2,13 @@ import logo from "@/assets/logo.png";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
 
-const navLinks = ["Inicio", "Programación", "Shows", "Noticias", "En Vivo"];
+const navLinks = [
+  { label: "Inicio", href: "#" },
+  { label: "En Vivo", href: "#envivo" },
+  { label: "Shows", href: "#shows" },
+  { label: "Programación", href: "#programacion" },
+  { label: "Noticias", href: "#noticias" },
+];
 
 const Navbar = () => {
   const [open, setOpen] = useState(false);
@@ -18,11 +24,11 @@ const Navbar = () => {
         <div className="hidden md:flex items-center gap-8">
           {navLinks.map((link) => (
             <a
-              key={link}
-              href="#"
+              key={link.label}
+              href={link.href}
               className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
             >
-              {link}
+              {link.label}
             </a>
           ))}
         </div>
@@ -39,11 +45,12 @@ const Navbar = () => {
         <div className="md:hidden bg-card border-b border-border px-4 pb-4">
           {navLinks.map((link) => (
             <a
-              key={link}
-              href="#"
+              key={link.label}
+              href={link.href}
+              onClick={() => setOpen(false)}
               className="block py-2 text-sm text-muted-foreground hover:text-primary transition-colors"
             >
-              {link}
+              {link.label}
             </a>
           ))}
         </div>

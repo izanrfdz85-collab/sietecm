@@ -12,7 +12,7 @@ const shows = [
 
 const ShowsGrid = () => {
   return (
-    <section className="container mx-auto px-4 py-16">
+    <section id="shows" className="container mx-auto px-4 py-16">
       <h2 className="text-4xl md:text-5xl font-display mb-8">NUESTROS SHOWS</h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {shows.map((show) => (

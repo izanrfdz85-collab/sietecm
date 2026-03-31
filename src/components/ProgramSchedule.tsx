@@ -13,7 +13,7 @@ const schedule = [
 
 const ProgramSchedule = () => {
   return (
-    <section className="bg-card py-16">
+    <section id="programacion" className="bg-card py-16">
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between mb-8">
           <h2 className="text-4xl md:text-5xl font-display">PROGRAMACIÓN DE HOY</h2>
