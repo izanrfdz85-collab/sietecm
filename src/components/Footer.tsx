@@ -1,0 +1,46 @@
+import logo from "@/assets/logo.png";
+
+const Footer = () => {
+  return (
+    <footer className="border-t border-border bg-card">
+      <div className="container mx-auto px-4 py-12">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+          <div>
+            <div className="flex items-center gap-2 mb-4">
+              <img src={logo} alt="Canal 9" width={32} height={32} />
+              <span className="font-display text-xl">CANAL 9</span>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              Tu canal de televisión favorito. Entretenimiento, noticias y mucho más, las 24 horas del día.
+            </p>
+          </div>
+
+          {[
+            { title: "Programación", links: ["Parrilla TV", "Shows", "Películas", "Documentales"] },
+            { title: "Canal 9", links: ["Sobre nosotros", "Trabaja con nosotros", "Publicidad", "Contacto"] },
+            { title: "Legal", links: ["Aviso legal", "Privacidad", "Cookies", "Accesibilidad"] },
+          ].map((col) => (
+            <div key={col.title}>
+              <h4 className="font-display text-lg mb-4">{col.title}</h4>
+              <ul className="space-y-2">
+                {col.links.map((link) => (
+                  <li key={link}>
+                    <a href="#" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+                      {link}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-12 pt-6 border-t border-border text-center text-xs text-muted-foreground">
+          © 2026 Canal 9. Todos los derechos reservados.
+        </div>
+      </div>
+    </footer>
+  );
+};
+
+export default Footer;
