@@ -1,5 +1,3 @@
-import { Radio } from "lucide-react";
-
 const LiveSection = () => {
   return (
     <section id="envivo" className="bg-card py-16">
@@ -13,41 +11,25 @@ const LiveSection = () => {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Video player placeholder */}
-          <div className="lg:col-span-2 relative rounded-lg overflow-hidden bg-background aspect-video flex items-center justify-center">
-            <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-background" />
-            <div className="relative text-center">
-              <Radio className="w-16 h-16 text-primary mx-auto mb-4 animate-pulse" />
-              <p className="font-display text-3xl md:text-4xl mb-2">BUENOS DÍAS CUENCASTV</p>
-              <p className="text-muted-foreground">Emisión en directo · Lunes a Viernes 06:00 - 09:00</p>
-              <button className="mt-6 bg-primary text-primary-foreground px-8 py-3 rounded font-semibold hover:bg-primary/90 transition-colors">
-                Ver emisión en directo
-              </button>
-            </div>
+          {/* Twitch embedded player */}
+          <div className="lg:col-span-2 relative rounded-lg overflow-hidden bg-background aspect-video">
+            <iframe
+              src="https://player.twitch.tv/?channel=casmedia_&parent=id-preview--232aa6a0-21c7-4b50-814c-25d4fcd7460c.lovable.app&parent=cuencastv.lovable.app&parent=localhost"
+              height="100%"
+              width="100%"
+              allowFullScreen
+              className="absolute inset-0 w-full h-full"
+            />
           </div>
 
-          {/* Upcoming live shows */}
-          <div className="space-y-4">
-            <h3 className="font-display text-xl text-muted-foreground mb-2">PRÓXIMAS EMISIONES</h3>
-            {[
-              { time: "12:00", title: "Noticias del Mediodía", status: "Hoy" },
-              { time: "19:00", title: "CuencasTV Noticias", status: "Hoy" },
-              { time: "21:00", title: "Debate Abierto", status: "Hoy" },
-              { time: "10:00", title: "Fútbol en Directo", status: "Mañana" },
-            ].map((item) => (
-              <div
-                key={item.title}
-                className="flex items-center gap-4 p-4 rounded-lg bg-background hover:bg-muted/50 transition-colors cursor-pointer"
-              >
-                <span className="font-display text-xl text-muted-foreground w-14 shrink-0">
-                  {item.time}
-                </span>
-                <div className="flex-1 min-w-0">
-                  <p className="font-semibold truncate">{item.title}</p>
-                  <p className="text-xs text-muted-foreground">{item.status}</p>
-                </div>
-              </div>
-            ))}
+          {/* Twitch chat */}
+          <div className="rounded-lg overflow-hidden bg-background h-[400px] lg:h-auto">
+            <iframe
+              src="https://www.twitch.tv/embed/casmedia_/chat?parent=id-preview--232aa6a0-21c7-4b50-814c-25d4fcd7460c.lovable.app&parent=cuencastv.lovable.app&parent=localhost&darkpopout"
+              height="100%"
+              width="100%"
+              className="w-full h-full"
+            />
           </div>
         </div>
       </div>
