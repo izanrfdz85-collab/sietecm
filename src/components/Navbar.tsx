@@ -2,7 +2,13 @@ import logo from "@/assets/logo.png";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
 
-const navLinks = ["Inicio", "Programación", "Shows", "Noticias", "En Vivo"];
+const navLinks = [
+  { label: "Inicio", href: "#" },
+  { label: "En Vivo", href: "#envivo" },
+  { label: "Shows", href: "#shows" },
+  { label: "Programación", href: "#programacion" },
+  { label: "Noticias", href: "#noticias" },
+];
 
 const Navbar = () => {
   const [open, setOpen] = useState(false);
