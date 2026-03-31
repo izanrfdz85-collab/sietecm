@@ -19,6 +19,7 @@ const LiveSection = () => {
             className="w-full h-full"
           />
         </div>
+      </div>
     </section>
   );
 };
