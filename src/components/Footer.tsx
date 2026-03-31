@@ -17,7 +17,7 @@ const Footer = () => {
 
           {[
             { title: "Programación", links: ["Parrilla TV", "Shows", "Películas", "Documentales"] },
-            { title: "Canal 9", links: ["Sobre nosotros", "Trabaja con nosotros", "Publicidad", "Contacto"] },
+            { title: "CuencasTV", links: ["Sobre nosotros", "Trabaja con nosotros", "Publicidad", "Contacto"] },
             { title: "Legal", links: ["Aviso legal", "Privacidad", "Cookies", "Accesibilidad"] },
           ].map((col) => (
             <div key={col.title}>
