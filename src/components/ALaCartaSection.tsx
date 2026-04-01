@@ -1,12 +1,12 @@
 import { Play } from "lucide-react";
 
 const videos = [
-  { id: "bSED53ArgGg", title: "CuencasMedia - Último directo" },
-  { id: "_Es-ye4ITb0", title: "CuencasMedia - Programa reciente" },
-  { id: "77gAr8u5itk", title: "CuencasMedia - Entrevista" },
-  { id: "QH4JBr4MwQE", title: "CuencasMedia - Reportaje" },
-  { id: "Oz9I4TzulHE", title: "CuencasMedia - Especial" },
-  { id: "67bDv9nVxXk", title: "CuencasMedia - Contenido destacado" },
+  { id: "bSED53ArgGg", title: "Sardina Fest 2026 | Entierro de la Sardina Blimea" },
+  { id: "_Es-ye4ITb0", title: "Tony Grox & Lucycalys se proclaman GANADORES del Benidorm Fest 2026 con T Amaré" },
+  { id: "77gAr8u5itk", title: "Desde Cuencas Media, ¡Les deseamos unos Felices Reyes!" },
+  { id: "QH4JBr4MwQE", title: "CAMPANADAS EN FAMILIA 2025-2026" },
+  { id: "Oz9I4TzulHE", title: "Dúo Premium - La Mala Costumbre / Como Yo Te Amo" },
+  { id: "67bDv9nVxXk", title: "Combo Dominicano | Mi Realidad" },
 ];
 
 const VideoCard = ({ id, title }: { id: string; title: string }) => {
