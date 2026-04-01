@@ -10,37 +10,16 @@ const videos = [
 ];
 
 const VideoCard = ({ id, title }: { id: string; title: string }) => {
-  const [playing, setPlaying] = useState(false);
-
   return (
-    <div className="rounded-lg overflow-hidden bg-background border border-border group">
-      {playing ? (
-        <div className="aspect-video">
-          <iframe
-            src={`https://www.youtube.com/embed/${id}?autoplay=1`}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowFullScreen
-            className="w-full h-full"
-          />
-        </div>
-      ) : (
-        <button
-          onClick={() => setPlaying(true)}
-          className="relative w-full aspect-video cursor-pointer"
-        >
-          <img
-            src={`https://img.youtube.com/vi/${id}/hqdefault.jpg`}
-            alt={title}
-            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-            loading="lazy"
-          />
-          <div className="absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/40 transition-colors">
-            <div className="w-14 h-14 rounded-full bg-primary/90 flex items-center justify-center group-hover:bg-primary transition-colors">
-              <Play className="w-7 h-7 text-primary-foreground ml-1" />
-            </div>
-          </div>
-        </button>
-      )}
+    <div className="rounded-lg overflow-hidden bg-background border border-border">
+      <div className="aspect-video">
+        <iframe
+          src={`https://www.youtube.com/embed/${id}`}
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowFullScreen
+          className="w-full h-full"
+        />
+      </div>
       <div className="p-3">
         <p className="text-sm font-medium text-foreground line-clamp-2">{title}</p>
       </div>
