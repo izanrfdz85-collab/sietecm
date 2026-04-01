@@ -13,6 +13,7 @@ const Index = () => {
       <Navbar />
       <HeroSection />
       <LiveSection />
+      <ALaCartaSection />
       <ShowsGrid />
       <ProgramSchedule />
       <NewsSection />
