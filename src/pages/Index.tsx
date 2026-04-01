@@ -14,7 +14,7 @@ const Index = () => {
       <HeroSection />
       <LiveSection />
       <ALaCartaSection />
-      <ShowsGrid />
+      
       <ProgramSchedule />
       <NewsSection />
       <Footer />
