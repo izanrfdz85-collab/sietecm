@@ -6,7 +6,7 @@ const navLinks = [
   { label: "Inicio", href: "#" },
   { label: "En Directo", href: "#envivo" },
   { label: "A La Carta", href: "#alacarta" },
-  { label: "Shows", href: "#shows" },
+  
   { label: "Programación", href: "#programacion" },
   { label: "Noticias", href: "#noticias" },
 ];
