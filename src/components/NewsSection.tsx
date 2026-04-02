@@ -108,8 +108,7 @@ const NewsSection = () => {
 
   const fetchNews = async () => {
     try {
-      const res = await fetch(`${CORS_PROXY}${encodeURIComponent(SOURCE_URL)}`);
-      const html = await res.text();
+      const html = await fetchWithProxy(SOURCE_URL);
       const parsed = parseArticles(html);
       if (parsed.length > 0) setArticles(parsed);
     } catch (err) {
