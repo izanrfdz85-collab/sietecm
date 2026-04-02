@@ -5,8 +5,29 @@ interface Video {
   title: string;
 }
 
-const CORS_PROXY = "https://corsproxy.io/?url=";
+const PROXY_URLS = [
+  (url: string) => `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`,
+  (url: string) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`,
+];
 const CHANNEL_RSS = "https://www.youtube.com/feeds/videos.xml?channel_id=UCyoH_FOMgxSIEROQqOOa3SA";
+
+const fetchWithProxy = async (url: string): Promise<string> => {
+  for (const makeUrl of PROXY_URLS) {
+    try {
+      const res = await fetch(makeUrl(url));
+      if (!res.ok) continue;
+      const contentType = res.headers.get("content-type") || "";
+      if (contentType.includes("application/json")) {
+        const json = await res.json();
+        return json.contents || "";
+      }
+      return await res.text();
+    } catch {
+      continue;
+    }
+  }
+  throw new Error("All proxies failed");
+};
 const REFRESH_INTERVAL = 24 * 60 * 60 * 1000; // 24 hours
 const CACHE_KEY = "cuencas_yt_videos";
 const CACHE_TS_KEY = "cuencas_yt_ts";
@@ -54,8 +75,7 @@ const ALaCartaSection = () => {
 
   const fetchVideos = async () => {
     try {
-      const res = await fetch(`${CORS_PROXY}${encodeURIComponent(CHANNEL_RSS)}`);
-      const xml = await res.text();
+      const xml = await fetchWithProxy(CHANNEL_RSS);
       const parsed = parseYouTubeFeed(xml);
       if (parsed.length > 0) {
         setVideos(parsed);

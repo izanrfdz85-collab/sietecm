@@ -12,9 +12,30 @@ interface Article {
   image: string;
 }
 
-const CORS_PROXY = "https://corsproxy.io/?url=";
+const PROXY_URLS = [
+  (url: string) => `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`,
+  (url: string) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`,
+];
 const SOURCE_URL = "https://www.elcomercio.es/area-metropolitana-asturias/cuencas/";
 const REFRESH_INTERVAL = 5 * 60 * 60 * 1000; // 5 hours
+
+const fetchWithProxy = async (url: string): Promise<string> => {
+  for (const makeUrl of PROXY_URLS) {
+    try {
+      const res = await fetch(makeUrl(url));
+      if (!res.ok) continue;
+      const contentType = res.headers.get("content-type") || "";
+      if (contentType.includes("application/json")) {
+        const json = await res.json();
+        return json.contents || "";
+      }
+      return await res.text();
+    } catch {
+      continue;
+    }
+  }
+  throw new Error("All proxies failed");
+};
 
 const parseArticles = (html: string): Article[] => {
   const parser = new DOMParser();
@@ -87,8 +108,7 @@ const NewsSection = () => {
 
   const fetchNews = async () => {
     try {
-      const res = await fetch(`${CORS_PROXY}${encodeURIComponent(SOURCE_URL)}`);
-      const html = await res.text();
+      const html = await fetchWithProxy(SOURCE_URL);
       const parsed = parseArticles(html);
       if (parsed.length > 0) setArticles(parsed);
     } catch (err) {
@@ -103,8 +123,7 @@ const NewsSection = () => {
     setLoadingContent(true);
     setArticleContent("");
     try {
-      const res = await fetch(`${CORS_PROXY}${encodeURIComponent(article.url)}`);
-      const html = await res.text();
+      const html = await fetchWithProxy(article.url);
       const content = parseArticleContent(html);
       setArticleContent(content || "No se pudo cargar el contenido del artículo.");
     } catch {
