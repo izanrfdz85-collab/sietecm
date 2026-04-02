@@ -1,6 +1,17 @@
-import { Play } from "lucide-react";
+import { useEffect, useState } from "react";
 
-const videos = [
+interface Video {
+  id: string;
+  title: string;
+}
+
+const CORS_PROXY = "https://api.allorigins.win/raw?url=";
+const CHANNEL_RSS = "https://www.youtube.com/feeds/videos.xml?channel_id=UCyoH_FOMgxSIEROQqOOa3SA";
+const REFRESH_INTERVAL = 24 * 60 * 60 * 1000; // 24 hours
+const CACHE_KEY = "cuencas_yt_videos";
+const CACHE_TS_KEY = "cuencas_yt_ts";
+
+const fallbackVideos: Video[] = [
   { id: "bSED53ArgGg", title: "Sardina Fest 2026 | Entierro de la Sardina Blimea" },
   { id: "_Es-ye4ITb0", title: "Tony Grox & Lucycalys se proclaman GANADORES del Benidorm Fest 2026 con T Amaré" },
   { id: "77gAr8u5itk", title: "Desde Cuencas Media, ¡Les deseamos unos Felices Reyes!" },
@@ -9,25 +20,63 @@ const videos = [
   { id: "67bDv9nVxXk", title: "Combo Dominicano | Mi Realidad" },
 ];
 
-const VideoCard = ({ id, title }: { id: string; title: string }) => {
-  return (
-    <div className="rounded-lg overflow-hidden bg-background border border-border">
-      <div className="aspect-video">
-        <iframe
-          src={`https://www.youtube.com/embed/${id}`}
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowFullScreen
-          className="w-full h-full"
-        />
-      </div>
-      <div className="p-3">
-        <p className="text-sm font-medium text-foreground line-clamp-2">{title}</p>
-      </div>
-    </div>
-  );
+const parseYouTubeFeed = (xml: string): Video[] => {
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(xml, "application/xml");
+  const entries = doc.querySelectorAll("entry");
+  const videos: Video[] = [];
+
+  entries.forEach((entry) => {
+    const videoId = entry.querySelector("yt\\:videoId, videoId")?.textContent;
+    const title = entry.querySelector("title")?.textContent;
+    if (videoId && title) {
+      videos.push({ id: videoId, title });
+    }
+  });
+
+  return videos.slice(0, 6);
 };
 
 const ALaCartaSection = () => {
+  const [videos, setVideos] = useState<Video[]>(() => {
+    // Load from cache if fresh enough
+    const cached = localStorage.getItem(CACHE_KEY);
+    const cachedTs = localStorage.getItem(CACHE_TS_KEY);
+    if (cached && cachedTs && Date.now() - Number(cachedTs) < REFRESH_INTERVAL) {
+      try {
+        return JSON.parse(cached);
+      } catch {
+        return fallbackVideos;
+      }
+    }
+    return fallbackVideos;
+  });
+
+  const fetchVideos = async () => {
+    try {
+      const res = await fetch(`${CORS_PROXY}${encodeURIComponent(CHANNEL_RSS)}`);
+      const xml = await res.text();
+      const parsed = parseYouTubeFeed(xml);
+      if (parsed.length > 0) {
+        setVideos(parsed);
+        localStorage.setItem(CACHE_KEY, JSON.stringify(parsed));
+        localStorage.setItem(CACHE_TS_KEY, String(Date.now()));
+      }
+    } catch (err) {
+      console.error("Error fetching YouTube feed:", err);
+    }
+  };
+
+  useEffect(() => {
+    // Check if cache is stale
+    const cachedTs = localStorage.getItem(CACHE_TS_KEY);
+    if (!cachedTs || Date.now() - Number(cachedTs) >= REFRESH_INTERVAL) {
+      fetchVideos();
+    }
+    const interval = setInterval(fetchVideos, REFRESH_INTERVAL);
+    return () => clearInterval(interval);
+  }, []);
+
   return (
     <section id="alacarta" className="py-16">
       <div className="container mx-auto px-4">
@@ -45,7 +94,19 @@ const ALaCartaSection = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {videos.map((video) => (
-            <VideoCard key={video.id} id={video.id} title={video.title} />
+            <div key={video.id} className="rounded-lg overflow-hidden bg-background border border-border">
+              <div className="aspect-video">
+                <iframe
+                  src={`https://www.youtube.com/embed/${video.id}`}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  className="w-full h-full"
+                />
+              </div>
+              <div className="p-3">
+                <p className="text-sm font-medium text-foreground line-clamp-2">{video.title}</p>
+              </div>
+            </div>
           ))}
         </div>
       </div>

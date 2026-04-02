@@ -1,4 +1,10 @@
 import { useEffect, useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 interface Article {
   title: string;
@@ -14,8 +20,6 @@ const parseArticles = (html: string): Article[] => {
   const parser = new DOMParser();
   const doc = parser.parseFromString(html, "text/html");
   const items: Article[] = [];
-
-  // Find article links with images
   const links = doc.querySelectorAll("a[href*='/asturias/cuencas/']");
   const seen = new Set<string>();
 
@@ -23,12 +27,9 @@ const parseArticles = (html: string): Article[] => {
     const href = link.getAttribute("href");
     const img = link.querySelector("img");
     const title = link.getAttribute("title") || link.textContent?.trim() || "";
-
     if (!href || !title || title.length < 20 || seen.has(title)) return;
     seen.add(title);
-
     const imageSrc = img?.getAttribute("src") || "";
-
     if (imageSrc && title) {
       items.push({
         title,
@@ -41,9 +42,48 @@ const parseArticles = (html: string): Article[] => {
   return items.slice(0, 6);
 };
 
+const parseArticleContent = (html: string): string => {
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(html, "text/html");
+
+  // Try to find main article body
+  const articleBody =
+    doc.querySelector(".article-body") ||
+    doc.querySelector(".body-text") ||
+    doc.querySelector("[itemprop='articleBody']") ||
+    doc.querySelector(".main-content") ||
+    doc.querySelector("article");
+
+  if (articleBody) {
+    // Remove ads, scripts, iframes, related articles
+    articleBody.querySelectorAll("script, iframe, .ad, .related, .share, nav, aside, .comments").forEach((el) => el.remove());
+
+    // Extract paragraphs
+    const paragraphs = articleBody.querySelectorAll("p");
+    if (paragraphs.length > 0) {
+      return Array.from(paragraphs)
+        .map((p) => p.textContent?.trim())
+        .filter((t) => t && t.length > 20)
+        .join("\n\n");
+    }
+    return articleBody.textContent?.trim() || "";
+  }
+
+  // Fallback: get all paragraphs from the page
+  const allP = doc.querySelectorAll("p");
+  return Array.from(allP)
+    .map((p) => p.textContent?.trim())
+    .filter((t) => t && t.length > 30)
+    .slice(0, 15)
+    .join("\n\n");
+};
+
 const NewsSection = () => {
   const [articles, setArticles] = useState<Article[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedArticle, setSelectedArticle] = useState<Article | null>(null);
+  const [articleContent, setArticleContent] = useState<string>("");
+  const [loadingContent, setLoadingContent] = useState(false);
 
   const fetchNews = async () => {
     try {
@@ -55,6 +95,22 @@ const NewsSection = () => {
       console.error("Error fetching news:", err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const openArticle = async (article: Article) => {
+    setSelectedArticle(article);
+    setLoadingContent(true);
+    setArticleContent("");
+    try {
+      const res = await fetch(`${CORS_PROXY}${encodeURIComponent(article.url)}`);
+      const html = await res.text();
+      const content = parseArticleContent(html);
+      setArticleContent(content || "No se pudo cargar el contenido del artículo.");
+    } catch {
+      setArticleContent("Error al cargar el artículo.");
+    } finally {
+      setLoadingContent(false);
     }
   };
 
@@ -93,11 +149,9 @@ const NewsSection = () => {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {articles.map((article) => (
-            <a
+            <div
               key={article.title}
-              href={article.url}
-              target="_blank"
-              rel="noopener noreferrer"
+              onClick={() => openArticle(article)}
               className="group rounded-lg overflow-hidden bg-card cursor-pointer hover:shadow-lg transition-shadow"
             >
               <div className="aspect-video overflow-hidden">
@@ -116,10 +170,53 @@ const NewsSection = () => {
                   {article.title}
                 </h3>
               </div>
-            </a>
+            </div>
           ))}
         </div>
       )}
+
+      <Dialog open={!!selectedArticle} onOpenChange={(open) => !open && setSelectedArticle(null)}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-lg leading-snug">
+              {selectedArticle?.title}
+            </DialogTitle>
+          </DialogHeader>
+          {selectedArticle?.image && (
+            <img
+              src={selectedArticle.image}
+              alt={selectedArticle.title}
+              className="w-full rounded-lg aspect-video object-cover"
+            />
+          )}
+          {loadingContent ? (
+            <div className="space-y-3 animate-pulse">
+              <div className="h-4 bg-muted rounded w-full" />
+              <div className="h-4 bg-muted rounded w-5/6" />
+              <div className="h-4 bg-muted rounded w-4/6" />
+            </div>
+          ) : (
+            <div className="prose prose-sm dark:prose-invert max-w-none">
+              {articleContent.split("\n\n").map((paragraph, i) => (
+                <p key={i} className="text-muted-foreground leading-relaxed">
+                  {paragraph}
+                </p>
+              ))}
+            </div>
+          )}
+          <p className="text-xs text-muted-foreground mt-4">
+            Fuente:{" "}
+            <a
+              href={selectedArticle?.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary hover:underline"
+            >
+              El Comercio
+            </a>
+          </p>
+        </DialogContent>
+      </Dialog>
     </section>
   );
 };
