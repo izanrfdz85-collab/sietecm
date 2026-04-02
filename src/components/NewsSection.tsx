@@ -12,8 +12,8 @@ interface Article {
   image: string;
 }
 
-const CORS_PROXY = "https://api.allorigins.win/raw?url=";
-const SOURCE_URL = "https://www.elcomercio.es/asturias/cuencas/pagina-1.html";
+const CORS_PROXY = "https://corsproxy.io/?url=";
+const SOURCE_URL = "https://www.elcomercio.es/area-metropolitana-asturias/cuencas/";
 const REFRESH_INTERVAL = 5 * 60 * 60 * 1000; // 5 hours
 
 const parseArticles = (html: string): Article[] => {
