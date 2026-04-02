@@ -75,8 +75,7 @@ const ALaCartaSection = () => {
 
   const fetchVideos = async () => {
     try {
-      const res = await fetch(`${CORS_PROXY}${encodeURIComponent(CHANNEL_RSS)}`);
-      const xml = await res.text();
+      const xml = await fetchWithProxy(CHANNEL_RSS);
       const parsed = parseYouTubeFeed(xml);
       if (parsed.length > 0) {
         setVideos(parsed);
