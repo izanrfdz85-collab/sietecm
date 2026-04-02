@@ -34,7 +34,7 @@ const parseYouTubeFeed = (xml: string): Video[] => {
     }
   });
 
-  return videos.slice(0, 6);
+  return videos; // Return all videos from the feed
 };
 
 const ALaCartaSection = () => {
