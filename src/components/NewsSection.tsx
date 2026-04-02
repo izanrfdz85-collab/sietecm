@@ -20,7 +20,7 @@ const parseArticles = (html: string): Article[] => {
   const parser = new DOMParser();
   const doc = parser.parseFromString(html, "text/html");
   const items: Article[] = [];
-  const links = doc.querySelectorAll("a[href*='/asturias/cuencas/']");
+  const links = doc.querySelectorAll("a[href*='elcomercio.es'], a[href*='/area-metropolitana-asturias/'], a[href*='/asturias/']");
   const seen = new Set<string>();
 
   links.forEach((link) => {
