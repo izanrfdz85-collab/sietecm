@@ -12,15 +12,15 @@ interface Article {
   image: string;
 }
 
-const CORS_PROXY = "https://api.allorigins.win/raw?url=";
-const SOURCE_URL = "https://www.elcomercio.es/asturias/cuencas/pagina-1.html";
+const CORS_PROXY = "https://corsproxy.io/?url=";
+const SOURCE_URL = "https://www.elcomercio.es/area-metropolitana-asturias/cuencas/";
 const REFRESH_INTERVAL = 5 * 60 * 60 * 1000; // 5 hours
 
 const parseArticles = (html: string): Article[] => {
   const parser = new DOMParser();
   const doc = parser.parseFromString(html, "text/html");
   const items: Article[] = [];
-  const links = doc.querySelectorAll("a[href*='/asturias/cuencas/']");
+  const links = doc.querySelectorAll("a[href*='elcomercio.es'], a[href*='/area-metropolitana-asturias/'], a[href*='/asturias/']");
   const seen = new Set<string>();
 
   links.forEach((link) => {

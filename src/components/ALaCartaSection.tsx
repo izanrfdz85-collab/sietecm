@@ -5,7 +5,7 @@ interface Video {
   title: string;
 }
 
-const CORS_PROXY = "https://api.allorigins.win/raw?url=";
+const CORS_PROXY = "https://corsproxy.io/?url=";
 const CHANNEL_RSS = "https://www.youtube.com/feeds/videos.xml?channel_id=UCyoH_FOMgxSIEROQqOOa3SA";
 const REFRESH_INTERVAL = 24 * 60 * 60 * 1000; // 24 hours
 const CACHE_KEY = "cuencas_yt_videos";
