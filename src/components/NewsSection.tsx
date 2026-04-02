@@ -123,8 +123,7 @@ const NewsSection = () => {
     setLoadingContent(true);
     setArticleContent("");
     try {
-      const res = await fetch(`${CORS_PROXY}${encodeURIComponent(article.url)}`);
-      const html = await res.text();
+      const html = await fetchWithProxy(article.url);
       const content = parseArticleContent(html);
       setArticleContent(content || "No se pudo cargar el contenido del artículo.");
     } catch {
