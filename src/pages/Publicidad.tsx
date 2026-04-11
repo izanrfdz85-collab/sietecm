@@ -17,7 +17,7 @@ const Publicidad = () => {
       <div className="container mx-auto px-4 py-24 max-w-2xl">
         <h1 className="text-4xl md:text-5xl font-display mb-4">Publicidad</h1>
         <p className="text-muted-foreground mb-8">
-          Anuncia tu empresa en CuencasTV y llega a miles de espectadores en las Cuencas. Cuéntanos tu proyecto y te preparamos una propuesta a medida.
+          Anuncia tu empresa en CuencasTV de forma totalmente gratuita y llega a miles de espectadores en las Cuencas. Cuéntanos tu proyecto y te preparamos una propuesta a medida.
         </p>
         {sent ? (
           <div className="bg-primary/10 border border-primary/30 rounded-lg p-8 text-center">
