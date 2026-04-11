@@ -16,13 +16,13 @@ const HeroSection = () => {
 
       <div className="relative container mx-auto px-4 pb-20 animate-fade-in-up">
         <span className="inline-block bg-primary text-primary-foreground text-xs font-bold uppercase tracking-widest px-3 py-1 rounded mb-4">
-          Estreno
+          Especial
         </span>
         <h1 className="text-5xl md:text-7xl lg:text-8xl font-display leading-none mb-4">
-          SOMBRAS<br />EN LA CIUDAD
+          DE CULÍN<br />EN CULÍN
         </h1>
         <p className="text-muted-foreground max-w-lg text-lg mb-6">
-          Un detective enfrentará sus propios demonios mientras investiga una serie de crímenes que sacuden la ciudad. Nueva temporada, todos los jueves a las 22:00h.
+          Especial Certamen de La Sidra de Sotrondio
         </p>
         <div className="flex gap-4">
           <button className="flex items-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded font-semibold hover:bg-primary/90 transition-colors">
