@@ -5,6 +5,13 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import Index from "./pages/Index.tsx";
 import NotFound from "./pages/NotFound.tsx";
+import Contacto from "./pages/Contacto.tsx";
+import TrabajaConNosotros from "./pages/TrabajaConNosotros.tsx";
+import Publicidad from "./pages/Publicidad.tsx";
+import SobreNosotros from "./pages/SobreNosotros.tsx";
+import AvisoLegal from "./pages/AvisoLegal.tsx";
+import Privacidad from "./pages/Privacidad.tsx";
+import Cookies from "./pages/Cookies.tsx";
 
 const queryClient = new QueryClient();
 
@@ -16,6 +23,13 @@ const App = () => (
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Index />} />
+          <Route path="/contacto" element={<Contacto />} />
+          <Route path="/trabaja-con-nosotros" element={<TrabajaConNosotros />} />
+          <Route path="/publicidad" element={<Publicidad />} />
+          <Route path="/sobre-nosotros" element={<SobreNosotros />} />
+          <Route path="/aviso-legal" element={<AvisoLegal />} />
+          <Route path="/privacidad" element={<Privacidad />} />
+          <Route path="/cookies" element={<Cookies />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

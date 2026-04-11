@@ -1,4 +1,35 @@
+import { Link } from "react-router-dom";
 import logo from "@/assets/logo.png";
+
+const footerColumns = [
+  {
+    title: "Programación",
+    links: [
+      { label: "Parrilla TV", href: "/#programacion" },
+      { label: "Shows", href: "/#shows" },
+      { label: "Películas", href: "/#peliculas" },
+      { label: "Documentales", href: "/#documentales" },
+    ],
+  },
+  {
+    title: "CuencasTV",
+    links: [
+      { label: "Sobre nosotros", href: "/sobre-nosotros" },
+      { label: "Trabaja con nosotros", href: "/trabaja-con-nosotros" },
+      { label: "Publicidad", href: "/publicidad" },
+      { label: "Contacto", href: "/contacto" },
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
+      { label: "Aviso legal", href: "/aviso-legal" },
+      { label: "Privacidad", href: "/privacidad" },
+      { label: "Cookies", href: "/cookies" },
+      { label: "Accesibilidad", href: "/contacto" },
+    ],
+  },
+];
 
 const Footer = () => {
   return (
@@ -15,19 +46,15 @@ const Footer = () => {
             </p>
           </div>
 
-          {[
-            { title: "Programación", links: ["Parrilla TV", "Shows", "Películas", "Documentales"] },
-            { title: "CuencasTV", links: ["Sobre nosotros", "Trabaja con nosotros", "Publicidad", "Contacto"] },
-            { title: "Legal", links: ["Aviso legal", "Privacidad", "Cookies", "Accesibilidad"] },
-          ].map((col) => (
+          {footerColumns.map((col) => (
             <div key={col.title}>
               <h4 className="font-display text-lg mb-4">{col.title}</h4>
               <ul className="space-y-2">
                 {col.links.map((link) => (
-                  <li key={link}>
-                    <a href="#" className="text-sm text-muted-foreground hover:text-primary transition-colors">
-                      {link}
-                    </a>
+                  <li key={link.label}>
+                    <Link to={link.href} className="text-sm text-muted-foreground hover:text-primary transition-colors">
+                      {link.label}
+                    </Link>
                   </li>
                 ))}
               </ul>
