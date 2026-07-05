@@ -1,0 +1,186 @@
+import { useState, useEffect, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import { toast } from "sonner";
+import { Trash2, Upload } from "lucide-react";
+
+interface VideoRow {
+  id: string;
+  title: string;
+  storage_path: string;
+  created_at: string;
+}
+
+const Admin = () => {
+  const navigate = useNavigate();
+  const [checking, setChecking] = useState(true);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [videos, setVideos] = useState<VideoRow[]>([]);
+  const [title, setTitle] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
+
+  const loadVideos = useCallback(async () => {
+    const { data } = await supabase
+      .from("videos")
+      .select("id, title, storage_path, created_at")
+      .order("created_at", { ascending: false });
+    setVideos(data ?? []);
+  }, []);
+
+  useEffect(() => {
+    const init = async () => {
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (!sessionData.session) {
+        navigate("/auth");
+        return;
+      }
+      const { data: roleData } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", sessionData.session.user.id)
+        .eq("role", "admin")
+        .maybeSingle();
+      setIsAdmin(!!roleData);
+      setChecking(false);
+      if (roleData) loadVideos();
+    };
+    init();
+  }, [navigate, loadVideos]);
+
+  const handleUpload = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!file) {
+      toast.error("Selecciona un archivo de vídeo");
+      return;
+    }
+    setUploading(true);
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const userId = sessionData.session!.user.id;
+      const ext = file.name.split(".").pop();
+      const path = `${userId}/${crypto.randomUUID()}.${ext}`;
+      const { error: upErr } = await supabase.storage
+        .from("videos")
+        .upload(path, file, { contentType: file.type });
+      if (upErr) throw upErr;
+      const { error: dbErr } = await supabase.from("videos").insert({
+        title: title.trim(),
+        storage_path: path,
+        uploaded_by: userId,
+      });
+      if (dbErr) throw dbErr;
+      toast.success("Vídeo subido correctamente");
+      setTitle("");
+      setFile(null);
+      (document.getElementById("video-file") as HTMLInputElement).value = "";
+      loadVideos();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Error al subir");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleDelete = async (v: VideoRow) => {
+    if (!confirm(`¿Eliminar "${v.title}"?`)) return;
+    await supabase.storage.from("videos").remove([v.storage_path]);
+    const { error } = await supabase.from("videos").delete().eq("id", v.id);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success("Vídeo eliminado");
+    loadVideos();
+  };
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    navigate("/auth");
+  };
+
+  if (checking) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Navbar />
+        <div className="container mx-auto px-4 py-24 text-center text-muted-foreground">Cargando...</div>
+        <Footer />
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Navbar />
+      <div className="container mx-auto px-4 py-24 max-w-3xl">
+        <div className="flex items-center justify-between mb-8">
+          <h1 className="text-4xl font-display">Panel de vídeos</h1>
+          <button onClick={handleLogout} className="text-sm text-primary hover:underline">
+            Cerrar sesión
+          </button>
+        </div>
+
+        {!isAdmin ? (
+          <div className="bg-muted border border-border rounded-lg p-8">
+            <p className="text-muted-foreground">
+              Tu cuenta aún no tiene permisos de administrador. Contacta con el responsable del sitio para que te asigne el rol de administrador.
+            </p>
+          </div>
+        ) : (
+          <>
+            <form onSubmit={handleUpload} className="space-y-5 bg-muted border border-border rounded-lg p-6 mb-10">
+              <div>
+                <label className="block text-sm font-medium mb-2">Título</label>
+                <input
+                  type="text"
+                  required
+                  maxLength={200}
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  className="w-full bg-background border border-border rounded px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-2">Archivo de vídeo</label>
+                <input
+                  id="video-file"
+                  type="file"
+                  accept="video/*"
+                  required
+                  onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                  className="w-full text-sm text-muted-foreground file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:bg-primary file:text-primary-foreground"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={uploading}
+                className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded font-semibold hover:bg-primary/90 transition-colors disabled:opacity-60"
+              >
+                <Upload size={18} />
+                {uploading ? "Subiendo..." : "Subir vídeo"}
+              </button>
+            </form>
+
+            <h2 className="text-2xl font-display mb-4">Vídeos publicados</h2>
+            <div className="space-y-3">
+              {videos.length === 0 && <p className="text-muted-foreground">Aún no hay vídeos.</p>}
+              {videos.map((v) => (
+                <div key={v.id} className="flex items-center justify-between bg-muted border border-border rounded-lg px-4 py-3">
+                  <span className="font-medium truncate">{v.title}</span>
+                  <button onClick={() => handleDelete(v)} className="text-destructive hover:opacity-80 shrink-0 ml-4">
+                    <Trash2 size={18} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+      <Footer />
+    </div>
+  );
+};
+
+export default Admin;
