@@ -197,6 +197,11 @@ const Admin = () => {
                   onChange={(e) => setFile(e.target.files?.[0] ?? null)}
                   className="w-full text-sm text-muted-foreground file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:bg-primary file:text-primary-foreground"
                 />
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Importante: sube vídeos en formato <strong>MP4 con códec H.264</strong>. Los vídeos
+                  en H.265/HEVC (por ejemplo, 4K de móviles o cámaras) no se ven en la mayoría de
+                  navegadores (solo se oye el audio).
+                </p>
               </div>
               <button
                 type="submit"
