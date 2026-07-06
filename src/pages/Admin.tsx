@@ -1,10 +1,52 @@
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import * as tus from "tus-js-client";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { toast } from "sonner";
 import { Trash2, Upload } from "lucide-react";
+
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
+const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
+
+function uploadResumable(
+  file: File,
+  path: string,
+  accessToken: string,
+  onProgress: (pct: number) => void,
+) {
+  return new Promise<void>((resolve, reject) => {
+    const upload = new tus.Upload(file, {
+      endpoint: `${SUPABASE_URL}/storage/v1/upload/resumable`,
+      retryDelays: [0, 3000, 5000, 10000, 20000],
+      headers: {
+        authorization: `Bearer ${accessToken}`,
+        apikey: SUPABASE_KEY,
+        "x-upsert": "true",
+      },
+      uploadDataDuringCreation: true,
+      removeFingerprintOnSuccess: true,
+      metadata: {
+        bucketName: "videos",
+        objectName: path,
+        contentType: file.type || "video/mp4",
+        cacheControl: "3600",
+      },
+      chunkSize: 6 * 1024 * 1024,
+      onError: (error) => reject(error),
+      onProgress: (bytesSent, bytesTotal) => {
+        onProgress(Math.round((bytesSent / bytesTotal) * 100));
+      },
+      onSuccess: () => resolve(),
+    });
+
+    upload.findPreviousUploads().then((previous) => {
+      if (previous.length) upload.resumeFromPreviousUpload(previous[0]);
+      upload.start();
+    });
+  });
+}
 
 interface VideoRow {
   id: string;
@@ -21,6 +63,7 @@ const Admin = () => {
   const [title, setTitle] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [progress, setProgress] = useState(0);
 
   const loadVideos = useCallback(async () => {
     const { data } = await supabase
@@ -57,15 +100,16 @@ const Admin = () => {
       return;
     }
     setUploading(true);
+    setProgress(0);
     try {
       const { data: sessionData } = await supabase.auth.getSession();
-      const userId = sessionData.session!.user.id;
+      const session = sessionData.session!;
+      const userId = session.user.id;
       const ext = file.name.split(".").pop();
       const path = `${userId}/${crypto.randomUUID()}.${ext}`;
-      const { error: upErr } = await supabase.storage
-        .from("videos")
-        .upload(path, file, { contentType: file.type });
-      if (upErr) throw upErr;
+
+      await uploadResumable(file, path, session.access_token, setProgress);
+
       const { error: dbErr } = await supabase.from("videos").insert({
         title: title.trim(),
         storage_path: path,
@@ -81,6 +125,7 @@ const Admin = () => {
       toast.error(err instanceof Error ? err.message : "Error al subir");
     } finally {
       setUploading(false);
+      setProgress(0);
     }
   };
 
@@ -159,8 +204,16 @@ const Admin = () => {
                 className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded font-semibold hover:bg-primary/90 transition-colors disabled:opacity-60"
               >
                 <Upload size={18} />
-                {uploading ? "Subiendo..." : "Subir vídeo"}
+                {uploading ? `Subiendo... ${progress}%` : "Subir vídeo"}
               </button>
+              {uploading && (
+                <div className="w-full h-2 bg-background rounded overflow-hidden">
+                  <div
+                    className="h-full bg-primary transition-all"
+                    style={{ width: `${progress}%` }}
+                  />
+                </div>
+              )}
             </form>
 
             <h2 className="text-2xl font-display mb-4">Vídeos publicados</h2>
