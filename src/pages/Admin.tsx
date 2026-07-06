@@ -63,6 +63,7 @@ const Admin = () => {
   const [title, setTitle] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [progress, setProgress] = useState(0);
 
   const loadVideos = useCallback(async () => {
     const { data } = await supabase
