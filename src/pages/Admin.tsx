@@ -204,8 +204,16 @@ const Admin = () => {
                 className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded font-semibold hover:bg-primary/90 transition-colors disabled:opacity-60"
               >
                 <Upload size={18} />
-                {uploading ? "Subiendo..." : "Subir vídeo"}
+                {uploading ? `Subiendo... ${progress}%` : "Subir vídeo"}
               </button>
+              {uploading && (
+                <div className="w-full h-2 bg-background rounded overflow-hidden">
+                  <div
+                    className="h-full bg-primary transition-all"
+                    style={{ width: `${progress}%` }}
+                  />
+                </div>
+              )}
             </form>
 
             <h2 className="text-2xl font-display mb-4">Vídeos publicados</h2>
