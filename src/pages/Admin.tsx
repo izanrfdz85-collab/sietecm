@@ -100,15 +100,16 @@ const Admin = () => {
       return;
     }
     setUploading(true);
+    setProgress(0);
     try {
       const { data: sessionData } = await supabase.auth.getSession();
-      const userId = sessionData.session!.user.id;
+      const session = sessionData.session!;
+      const userId = session.user.id;
       const ext = file.name.split(".").pop();
       const path = `${userId}/${crypto.randomUUID()}.${ext}`;
-      const { error: upErr } = await supabase.storage
-        .from("videos")
-        .upload(path, file, { contentType: file.type });
-      if (upErr) throw upErr;
+
+      await uploadResumable(file, path, session.access_token, setProgress);
+
       const { error: dbErr } = await supabase.from("videos").insert({
         title: title.trim(),
         storage_path: path,
@@ -124,6 +125,7 @@ const Admin = () => {
       toast.error(err instanceof Error ? err.message : "Error al subir");
     } finally {
       setUploading(false);
+      setProgress(0);
     }
   };
 
