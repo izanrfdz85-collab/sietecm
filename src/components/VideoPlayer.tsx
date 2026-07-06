@@ -1,6 +1,11 @@
 import { useEffect, useRef } from "react";
-import Plyr from "plyr";
+import * as PlyrNS from "plyr";
 import "plyr/dist/plyr.css";
+
+// Plyr ships as a CommonJS module; normalize the default export across bundlers.
+const Plyr = ((PlyrNS as unknown as { default?: typeof import("plyr") }).default ??
+  PlyrNS) as typeof import("plyr");
+type Plyr = InstanceType<typeof Plyr>;
 
 interface VideoPlayerProps {
   src: string;
