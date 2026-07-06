@@ -27,24 +27,28 @@ const Navbar = () => {
     }
 
     const [path, hash] = href.split("#");
+
+    // Plain route without a hash: navigate directly.
+    if (!hash) {
+      navigate(path || "/");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+
     if (location.pathname === "/" || path === "/") {
       // Already on home, just scroll
-      if (hash) {
-        const el = document.getElementById(hash);
-        if (el) {
-          el.scrollIntoView({ behavior: "smooth" });
-          return;
-        }
+      const el = document.getElementById(hash);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth" });
+        return;
       }
     }
     // Navigate to home then scroll
     navigate("/");
-    if (hash) {
-      setTimeout(() => {
-        const el = document.getElementById(hash);
-        if (el) el.scrollIntoView({ behavior: "smooth" });
-      }, 100);
-    }
+    setTimeout(() => {
+      const el = document.getElementById(hash);
+      if (el) el.scrollIntoView({ behavior: "smooth" });
+    }, 100);
   };
 
   return (
