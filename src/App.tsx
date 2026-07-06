@@ -14,6 +14,7 @@ import Privacidad from "./pages/Privacidad.tsx";
 import Cookies from "./pages/Cookies.tsx";
 import Auth from "./pages/Auth.tsx";
 import Admin from "./pages/Admin.tsx";
+import ALaCarta from "./pages/ALaCarta.tsx";
 
 const queryClient = new QueryClient();
 
