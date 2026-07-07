@@ -51,8 +51,33 @@ function uploadResumable(
 interface VideoRow {
   id: string;
   title: string;
-  storage_path: string;
+  storage_path: string | null;
+  youtube_id: string | null;
   created_at: string;
+}
+
+function parseYoutubeId(input: string): string | null {
+  const s = input.trim();
+  if (!s) return null;
+  // Bare 11-char id
+  if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return s;
+  try {
+    const url = new URL(s);
+    if (url.hostname.includes("youtu.be")) {
+      const id = url.pathname.slice(1);
+      return /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : null;
+    }
+    if (url.hostname.includes("youtube.com")) {
+      const v = url.searchParams.get("v");
+      if (v && /^[a-zA-Z0-9_-]{11}$/.test(v)) return v;
+      const parts = url.pathname.split("/");
+      const last = parts[parts.length - 1];
+      return /^[a-zA-Z0-9_-]{11}$/.test(last) ? last : null;
+    }
+  } catch {
+    return null;
+  }
+  return null;
 }
 
 const Admin = () => {
