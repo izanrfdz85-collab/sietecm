@@ -39,26 +39,29 @@ export type Database = {
         Row: {
           created_at: string
           id: string
-          storage_path: string
+          storage_path: string | null
           title: string
           updated_at: string
           uploaded_by: string | null
+          youtube_id: string | null
         }
         Insert: {
           created_at?: string
           id?: string
-          storage_path: string
+          storage_path?: string | null
           title: string
           updated_at?: string
           uploaded_by?: string | null
+          youtube_id?: string | null
         }
         Update: {
           created_at?: string
           id?: string
-          storage_path?: string
+          storage_path?: string | null
           title?: string
           updated_at?: string
           uploaded_by?: string | null
+          youtube_id?: string | null
         }
         Relationships: []
       }
