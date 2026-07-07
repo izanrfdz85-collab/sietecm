@@ -8,18 +8,22 @@ const Plyr = ((PlyrNS as unknown as { default?: typeof import("plyr") }).default
 type Plyr = InstanceType<typeof Plyr>;
 
 interface VideoPlayerProps {
-  src: string;
+  src?: string | null;
+  youtubeId?: string | null;
   poster?: string;
   autoPlay?: boolean;
 }
 
-const VideoPlayer = ({ src, poster, autoPlay }: VideoPlayerProps) => {
+const VideoPlayer = ({ src, youtubeId, poster, autoPlay }: VideoPlayerProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const youtubeRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<Plyr | null>(null);
 
   useEffect(() => {
-    if (!videoRef.current) return;
-    playerRef.current = new Plyr(videoRef.current, {
+    const target = youtubeId ? youtubeRef.current : videoRef.current;
+    if (!target) return;
+    playerRef.current = new Plyr(target, {
+      autoplay: autoPlay,
       controls: [
         "play-large",
         "play",
@@ -39,12 +43,23 @@ const VideoPlayer = ({ src, poster, autoPlay }: VideoPlayerProps) => {
       playerRef.current?.destroy();
       playerRef.current = null;
     };
-  }, []);
+  }, [youtubeId, autoPlay]);
+
+  if (youtubeId) {
+    return (
+      <div
+        ref={youtubeRef}
+        className="plyr__video-embed w-full h-full"
+        data-plyr-provider="youtube"
+        data-plyr-embed-id={youtubeId}
+      />
+    );
+  }
 
   return (
     <video
       ref={videoRef}
-      src={src}
+      src={src ?? undefined}
       poster={poster}
       controls
       autoPlay={autoPlay}

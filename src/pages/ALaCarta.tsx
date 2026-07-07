@@ -44,7 +44,7 @@ const ALaCarta = () => {
               <ChevronLeft size={18} /> Volver a A la Carta
             </button>
             <div className="aspect-video w-full bg-black rounded-xl overflow-hidden shadow-2xl">
-              <VideoPlayer src={selected.url} autoPlay />
+              <VideoPlayer src={selected.url} youtubeId={selected.youtubeId} autoPlay />
             </div>
             <h1 className="text-2xl md:text-3xl font-display mt-6">{selected.title}</h1>
           </section>
@@ -75,12 +75,21 @@ const ALaCarta = () => {
                     className="group text-left"
                   >
                     <div className="relative aspect-video rounded-lg overflow-hidden bg-black border border-border">
-                      <video
-                        src={`${video.url}#t=1`}
-                        preload="metadata"
-                        muted
-                        className="w-full h-full object-cover"
-                      />
+                      {video.youtubeId ? (
+                        <img
+                          src={video.thumbnail ?? ""}
+                          alt={video.title}
+                          loading="lazy"
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <video
+                          src={`${video.url}#t=1`}
+                          preload="metadata"
+                          muted
+                          className="w-full h-full object-cover"
+                        />
+                      )}
                       <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                         <span className="w-14 h-14 rounded-full bg-primary text-primary-foreground flex items-center justify-center">
                           <Play size={24} className="ml-1" />
