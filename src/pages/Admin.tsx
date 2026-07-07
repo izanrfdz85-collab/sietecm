@@ -237,6 +237,30 @@ const Admin = () => {
         ) : (
           <>
             <form onSubmit={handleUpload} className="space-y-5 bg-muted border border-border rounded-lg p-6 mb-10">
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setMode("youtube")}
+                  className={`flex-1 py-2 rounded font-medium text-sm transition-colors ${
+                    mode === "youtube"
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-background border border-border text-muted-foreground"
+                  }`}
+                >
+                  Enlace de YouTube (galas grandes)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMode("file")}
+                  className={`flex-1 py-2 rounded font-medium text-sm transition-colors ${
+                    mode === "file"
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-background border border-border text-muted-foreground"
+                  }`}
+                >
+                  Subir archivo (clips cortos)
+                </button>
+              </div>
               <div>
                 <label className="block text-sm font-medium mb-2">Título</label>
                 <input
@@ -248,22 +272,39 @@ const Admin = () => {
                   className="w-full bg-background border border-border rounded px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
-              <div>
-                <label className="block text-sm font-medium mb-2">Archivo de vídeo</label>
-                <input
-                  id="video-file"
-                  type="file"
-                  accept="video/*"
-                  required
-                  onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-                  className="w-full text-sm text-muted-foreground file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:bg-primary file:text-primary-foreground"
-                />
-                <p className="mt-2 text-xs text-muted-foreground">
-                  Importante: sube vídeos en formato <strong>MP4 con códec H.264</strong>. Los vídeos
-                  en H.265/HEVC (por ejemplo, 4K de móviles o cámaras) no se ven en la mayoría de
-                  navegadores (solo se oye el audio).
-                </p>
-              </div>
+              {mode === "youtube" ? (
+                <div>
+                  <label className="block text-sm font-medium mb-2">Enlace o ID de YouTube</label>
+                  <input
+                    type="text"
+                    value={youtubeUrl}
+                    onChange={(e) => setYoutubeUrl(e.target.value)}
+                    placeholder="https://www.youtube.com/watch?v=..."
+                    className="w-full bg-background border border-border rounded px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary"
+                  />
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Recomendado para galas completas (2-3 GB). Sube el vídeo a YouTube como{" "}
+                    <strong>oculto/no listado</strong> y pega aquí el enlace. Sin límites de tamaño y
+                    se ve en todos los navegadores.
+                  </p>
+                </div>
+              ) : (
+                <div>
+                  <label className="block text-sm font-medium mb-2">Archivo de vídeo</label>
+                  <input
+                    id="video-file"
+                    type="file"
+                    accept="video/*"
+                    onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                    className="w-full text-sm text-muted-foreground file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:bg-primary file:text-primary-foreground"
+                  />
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Solo para clips cortos (límite de tamaño de la plataforma). Usa <strong>MP4 con
+                    códec H.264</strong>; los vídeos en H.265/HEVC no se ven en la mayoría de
+                    navegadores (solo se oye el audio). Para galas completas, usa el enlace de YouTube.
+                  </p>
+                </div>
+              )}
               <button
                 type="submit"
                 disabled={uploading}
