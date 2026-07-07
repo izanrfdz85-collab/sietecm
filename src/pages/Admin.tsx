@@ -190,7 +190,9 @@ const Admin = () => {
 
   const handleDelete = async (v: VideoRow) => {
     if (!confirm(`¿Eliminar "${v.title}"?`)) return;
-    await supabase.storage.from("videos").remove([v.storage_path]);
+    if (v.storage_path) {
+      await supabase.storage.from("videos").remove([v.storage_path]);
+    }
     const { error } = await supabase.from("videos").delete().eq("id", v.id);
     if (error) {
       toast.error(error.message);
