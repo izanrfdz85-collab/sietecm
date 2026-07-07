@@ -85,15 +85,17 @@ const Admin = () => {
   const [checking, setChecking] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
   const [videos, setVideos] = useState<VideoRow[]>([]);
+  const [mode, setMode] = useState<"file" | "youtube">("youtube");
   const [title, setTitle] = useState("");
   const [file, setFile] = useState<File | null>(null);
+  const [youtubeUrl, setYoutubeUrl] = useState("");
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
 
   const loadVideos = useCallback(async () => {
     const { data } = await supabase
       .from("videos")
-      .select("id, title, storage_path, created_at")
+      .select("id, title, storage_path, youtube_id, created_at")
       .order("created_at", { ascending: false });
     setVideos(data ?? []);
   }, []);
