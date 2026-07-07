@@ -1,7 +1,8 @@
 import heroBg from "@/assets/hero-bg.jpg";
-import { Play } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 const HeroSection = () => {
+  const navigate = useNavigate();
   return (
     <section className="relative h-[85vh] min-h-[600px] flex items-end overflow-hidden">
       <img
