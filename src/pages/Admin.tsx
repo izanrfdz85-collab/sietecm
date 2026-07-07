@@ -311,7 +311,13 @@ const Admin = () => {
                 className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded font-semibold hover:bg-primary/90 transition-colors disabled:opacity-60"
               >
                 <Upload size={18} />
-                {uploading ? `Subiendo... ${progress}%` : "Subir vídeo"}
+                {uploading
+                  ? mode === "youtube"
+                    ? "Guardando..."
+                    : `Subiendo... ${progress}%`
+                  : mode === "youtube"
+                    ? "Añadir vídeo"
+                    : "Subir vídeo"}
               </button>
               {uploading && (
                 <div className="w-full h-2 bg-background rounded overflow-hidden">
