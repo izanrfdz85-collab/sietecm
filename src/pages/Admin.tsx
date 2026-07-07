@@ -122,6 +122,41 @@ const Admin = () => {
 
   const handleUpload = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!title.trim()) {
+      toast.error("Escribe un título");
+      return;
+    }
+
+    const { data: sessionData } = await supabase.auth.getSession();
+    const session = sessionData.session!;
+    const userId = session.user.id;
+
+    if (mode === "youtube") {
+      const ytId = parseYoutubeId(youtubeUrl);
+      if (!ytId) {
+        toast.error("Enlace de YouTube no válido");
+        return;
+      }
+      setUploading(true);
+      try {
+        const { error: dbErr } = await supabase.from("videos").insert({
+          title: title.trim(),
+          youtube_id: ytId,
+          uploaded_by: userId,
+        });
+        if (dbErr) throw dbErr;
+        toast.success("Vídeo de YouTube añadido");
+        setTitle("");
+        setYoutubeUrl("");
+        loadVideos();
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Error al añadir");
+      } finally {
+        setUploading(false);
+      }
+      return;
+    }
+
     if (!file) {
       toast.error("Selecciona un archivo de vídeo");
       return;
@@ -129,9 +164,6 @@ const Admin = () => {
     setUploading(true);
     setProgress(0);
     try {
-      const { data: sessionData } = await supabase.auth.getSession();
-      const session = sessionData.session!;
-      const userId = session.user.id;
       const ext = file.name.split(".").pop();
       const path = `${userId}/${crypto.randomUUID()}.${ext}`;
 
