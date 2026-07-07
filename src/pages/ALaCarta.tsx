@@ -44,7 +44,7 @@ const ALaCarta = () => {
               <ChevronLeft size={18} /> Volver a A la Carta
             </button>
             <div className="aspect-video w-full bg-black rounded-xl overflow-hidden shadow-2xl">
-              <VideoPlayer src={selected.url} autoPlay />
+              <VideoPlayer src={selected.url} youtubeId={selected.youtubeId} autoPlay />
             </div>
             <h1 className="text-2xl md:text-3xl font-display mt-6">{selected.title}</h1>
           </section>
