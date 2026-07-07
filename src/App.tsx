@@ -15,6 +15,7 @@ import Cookies from "./pages/Cookies.tsx";
 import Auth from "./pages/Auth.tsx";
 import Admin from "./pages/Admin.tsx";
 import ALaCarta from "./pages/ALaCarta.tsx";
+import Charangas2026 from "./pages/Charangas2026.tsx";
 
 const queryClient = new QueryClient();
 
@@ -36,6 +37,7 @@ const App = () => (
           <Route path="/auth" element={<Auth />} />
           <Route path="/admin" element={<Admin />} />
           <Route path="/a-la-carta" element={<ALaCarta />} />
+          <Route path="/charangas-2026" element={<Charangas2026 />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

@@ -1,7 +1,8 @@
 import heroBg from "@/assets/hero-bg.jpg";
-import { Play } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 const HeroSection = () => {
+  const navigate = useNavigate();
   return (
     <section className="relative h-[85vh] min-h-[600px] flex items-end overflow-hidden">
       <img
@@ -19,16 +20,16 @@ const HeroSection = () => {
           Especial
         </span>
         <h1 className="text-5xl md:text-7xl lg:text-8xl font-display leading-none mb-4">
-          DE CULÍN<br />EN CULÍN
+          CONCURSO NACIONAL<br />DE CHARANGAS 2026
         </h1>
         <p className="text-muted-foreground max-w-lg text-lg mb-6">
           Especial Certamen de La Sidra de Sotrondio
         </p>
         <div className="flex gap-4">
-          <button className="flex items-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded font-semibold hover:bg-primary/90 transition-colors">
-            <Play size={18} /> Ver ahora
-          </button>
-          <button className="border border-border text-foreground px-6 py-3 rounded font-semibold hover:bg-muted transition-colors">
+          <button
+            onClick={() => navigate("/charangas-2026")}
+            className="border border-border text-foreground px-6 py-3 rounded font-semibold hover:bg-muted transition-colors"
+          >
             Más info
           </button>
         </div>
