@@ -5,7 +5,7 @@ import * as tus from "tus-js-client";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { toast } from "sonner";
-import { Trash2, Upload } from "lucide-react";
+import { Trash2, Upload, GripVertical, Plus } from "lucide-react";
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
 const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
@@ -48,18 +48,37 @@ function uploadResumable(
   });
 }
 
+function getVideoDuration(file: File): Promise<number | null> {
+  return new Promise((resolve) => {
+    try {
+      const el = document.createElement("video");
+      el.preload = "metadata";
+      el.onloadedmetadata = () => {
+        const d = isFinite(el.duration) ? Math.round(el.duration) : null;
+        URL.revokeObjectURL(el.src);
+        resolve(d);
+      };
+      el.onerror = () => resolve(null);
+      el.src = URL.createObjectURL(file);
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
 interface VideoRow {
   id: string;
   title: string;
   storage_path: string | null;
   youtube_id: string | null;
+  category: string | null;
+  sort_order: number;
   created_at: string;
 }
 
 function parseYoutubeId(input: string): string | null {
   const s = input.trim();
   if (!s) return null;
-  // Bare 11-char id
   if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return s;
   try {
     const url = new URL(s);
@@ -85,19 +104,29 @@ const Admin = () => {
   const [checking, setChecking] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
   const [videos, setVideos] = useState<VideoRow[]>([]);
+  const [categories, setCategories] = useState<string[]>([]);
   const [mode, setMode] = useState<"file" | "youtube">("youtube");
   const [title, setTitle] = useState("");
+  const [category, setCategory] = useState("");
+  const [addingCategory, setAddingCategory] = useState(false);
+  const [newCategory, setNewCategory] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [youtubeUrl, setYoutubeUrl] = useState("");
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [dragId, setDragId] = useState<string | null>(null);
 
   const loadVideos = useCallback(async () => {
     const { data } = await supabase
       .from("videos")
-      .select("id, title, storage_path, youtube_id, created_at")
+      .select("id, title, storage_path, youtube_id, category, sort_order, created_at")
+      .order("sort_order", { ascending: true })
       .order("created_at", { ascending: false });
-    setVideos(data ?? []);
+    const rows = (data ?? []) as VideoRow[];
+    setVideos(rows);
+    const cats = new Set<string>();
+    rows.forEach((r) => r.category && cats.add(r.category));
+    setCategories((prev) => Array.from(new Set([...prev, ...cats])).sort((a, b) => a.localeCompare(b, "es")));
   }, []);
 
   useEffect(() => {
@@ -120,6 +149,18 @@ const Admin = () => {
     init();
   }, [navigate, loadVideos]);
 
+  const confirmNewCategory = () => {
+    const val = newCategory.trim();
+    if (!val) return;
+    setCategories((prev) => Array.from(new Set([...prev, val])).sort((a, b) => a.localeCompare(b, "es")));
+    setCategory(val);
+    setNewCategory("");
+    setAddingCategory(false);
+  };
+
+  const nextSortOrder = () =>
+    videos.length ? Math.max(...videos.map((v) => v.sort_order)) + 1 : 1;
+
   const handleUpload = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) {
@@ -130,6 +171,7 @@ const Admin = () => {
     const { data: sessionData } = await supabase.auth.getSession();
     const session = sessionData.session!;
     const userId = session.user.id;
+    const cat = category.trim() || null;
 
     if (mode === "youtube") {
       const ytId = parseYoutubeId(youtubeUrl);
@@ -143,6 +185,8 @@ const Admin = () => {
           title: title.trim(),
           youtube_id: ytId,
           uploaded_by: userId,
+          category: cat,
+          sort_order: nextSortOrder(),
         });
         if (dbErr) throw dbErr;
         toast.success("Vídeo de YouTube añadido");
@@ -164,6 +208,7 @@ const Admin = () => {
     setUploading(true);
     setProgress(0);
     try {
+      const duration = await getVideoDuration(file);
       const ext = file.name.split(".").pop();
       const path = `${userId}/${crypto.randomUUID()}.${ext}`;
 
@@ -173,6 +218,9 @@ const Admin = () => {
         title: title.trim(),
         storage_path: path,
         uploaded_by: userId,
+        category: cat,
+        sort_order: nextSortOrder(),
+        duration_seconds: duration,
       });
       if (dbErr) throw dbErr;
       toast.success("Vídeo subido correctamente");
@@ -200,6 +248,26 @@ const Admin = () => {
     }
     toast.success("Vídeo eliminado");
     loadVideos();
+  };
+
+  const handleDrop = async (targetId: string) => {
+    if (!dragId || dragId === targetId) {
+      setDragId(null);
+      return;
+    }
+    const current = [...videos];
+    const from = current.findIndex((v) => v.id === dragId);
+    const to = current.findIndex((v) => v.id === targetId);
+    if (from === -1 || to === -1) return;
+    const [moved] = current.splice(from, 1);
+    current.splice(to, 0, moved);
+    const reordered = current.map((v, i) => ({ ...v, sort_order: i + 1 }));
+    setVideos(reordered);
+    setDragId(null);
+    await Promise.all(
+      reordered.map((v) => supabase.from("videos").update({ sort_order: v.sort_order }).eq("id", v.id)),
+    );
+    toast.success("Orden actualizado");
   };
 
   const handleLogout = async () => {
@@ -272,6 +340,68 @@ const Admin = () => {
                   className="w-full bg-background border border-border rounded px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
+
+              <div>
+                <label className="block text-sm font-medium mb-2">Categoría</label>
+                {addingCategory ? (
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={newCategory}
+                      autoFocus
+                      onChange={(e) => setNewCategory(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          confirmNewCategory();
+                        }
+                      }}
+                      placeholder="Nombre de la nueva categoría"
+                      className="flex-1 bg-background border border-border rounded px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary"
+                    />
+                    <button
+                      type="button"
+                      onClick={confirmNewCategory}
+                      className="bg-primary text-primary-foreground px-4 rounded font-semibold"
+                    >
+                      Añadir
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAddingCategory(false);
+                        setNewCategory("");
+                      }}
+                      className="text-muted-foreground px-2 text-sm"
+                    >
+                      Cancelar
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex gap-2">
+                    <select
+                      value={category}
+                      onChange={(e) => setCategory(e.target.value)}
+                      className="flex-1 bg-background border border-border rounded px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary"
+                    >
+                      <option value="">Sin categoría</option>
+                      {categories.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() => setAddingCategory(true)}
+                      className="inline-flex items-center gap-1 bg-background border border-border rounded px-4 text-sm text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                      <Plus size={16} /> Nueva
+                    </button>
+                  </div>
+                )}
+              </div>
+
               {mode === "youtube" ? (
                 <div>
                   <label className="block text-sm font-medium mb-2">Enlace o ID de YouTube</label>
@@ -329,13 +459,31 @@ const Admin = () => {
               )}
             </form>
 
-            <h2 className="text-2xl font-display mb-4">Vídeos publicados</h2>
+            <h2 className="text-2xl font-display mb-2">Vídeos publicados</h2>
+            <p className="text-sm text-muted-foreground mb-4">
+              Arrastra los vídeos para cambiar el orden en el que aparecen en "A la Carta".
+            </p>
             <div className="space-y-3">
               {videos.length === 0 && <p className="text-muted-foreground">Aún no hay vídeos.</p>}
               {videos.map((v) => (
-                <div key={v.id} className="flex items-center justify-between bg-muted border border-border rounded-lg px-4 py-3">
-                  <span className="font-medium truncate">{v.title}</span>
-                  <button onClick={() => handleDelete(v)} className="text-destructive hover:opacity-80 shrink-0 ml-4">
+                <div
+                  key={v.id}
+                  draggable
+                  onDragStart={() => setDragId(v.id)}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={() => handleDrop(v.id)}
+                  className={`flex items-center gap-3 bg-muted border border-border rounded-lg px-4 py-3 cursor-move transition-opacity ${
+                    dragId === v.id ? "opacity-50" : ""
+                  }`}
+                >
+                  <GripVertical size={18} className="text-muted-foreground shrink-0" />
+                  <div className="min-w-0 flex-1">
+                    <span className="font-medium truncate block">{v.title}</span>
+                    {v.category && (
+                      <span className="text-xs text-muted-foreground">{v.category}</span>
+                    )}
+                  </div>
+                  <button onClick={() => handleDelete(v)} className="text-destructive hover:opacity-80 shrink-0">
                     <Trash2 size={18} />
                   </button>
                 </div>
