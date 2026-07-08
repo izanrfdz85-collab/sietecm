@@ -37,8 +37,11 @@ export type Database = {
       }
       videos: {
         Row: {
+          category: string | null
           created_at: string
+          duration_seconds: number | null
           id: string
+          sort_order: number
           storage_path: string | null
           title: string
           updated_at: string
@@ -46,8 +49,11 @@ export type Database = {
           youtube_id: string | null
         }
         Insert: {
+          category?: string | null
           created_at?: string
+          duration_seconds?: number | null
           id?: string
+          sort_order?: number
           storage_path?: string | null
           title: string
           updated_at?: string
@@ -55,8 +61,11 @@ export type Database = {
           youtube_id?: string | null
         }
         Update: {
+          category?: string | null
           created_at?: string
+          duration_seconds?: number | null
           id?: string
+          sort_order?: number
           storage_path?: string | null
           title?: string
           updated_at?: string
