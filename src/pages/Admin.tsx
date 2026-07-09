@@ -72,6 +72,8 @@ interface VideoRow {
   storage_path: string | null;
   youtube_id: string | null;
   category: string | null;
+  description: string | null;
+  featured: boolean;
   sort_order: number;
   created_at: string;
 }
