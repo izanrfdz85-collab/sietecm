@@ -530,6 +530,15 @@ const Admin = () => {
                       <span className="text-xs text-muted-foreground">{v.category}</span>
                     )}
                   </div>
+                  <button
+                    onClick={() => toggleFeatured(v)}
+                    title={v.featured ? "Quitar de destacados" : "Marcar como destacado"}
+                    className={`shrink-0 transition-colors ${
+                      v.featured ? "text-primary" : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    <Star size={18} className={v.featured ? "fill-current" : ""} />
+                  </button>
                   <button onClick={() => handleDelete(v)} className="text-destructive hover:opacity-80 shrink-0">
                     <Trash2 size={18} />
                   </button>
