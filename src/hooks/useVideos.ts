@@ -8,6 +8,8 @@ export interface Video {
   youtubeId: string | null;
   thumbnail: string | null;
   category: string | null;
+  description: string | null;
+  featured: boolean;
   createdAt: string;
   sortOrder: number;
   durationSeconds: number | null;
@@ -21,7 +23,7 @@ export const useVideos = () => {
     const load = async () => {
       const { data, error } = await supabase
         .from("videos")
-        .select("id, title, storage_path, youtube_id, category, created_at, sort_order, duration_seconds")
+        .select("id, title, storage_path, youtube_id, category, description, featured, created_at, sort_order, duration_seconds")
         .order("sort_order", { ascending: true })
         .order("created_at", { ascending: false });
 
@@ -36,6 +38,8 @@ export const useVideos = () => {
           id: row.id,
           title: row.title,
           category: row.category ?? null,
+          description: row.description ?? null,
+          featured: row.featured ?? false,
           createdAt: row.created_at,
           sortOrder: row.sort_order ?? 0,
           durationSeconds: row.duration_seconds ?? null,

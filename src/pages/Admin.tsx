@@ -5,7 +5,7 @@ import * as tus from "tus-js-client";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { toast } from "sonner";
-import { Trash2, Upload, GripVertical, Plus } from "lucide-react";
+import { Trash2, Upload, GripVertical, Plus, Star } from "lucide-react";
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
 const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
@@ -72,6 +72,8 @@ interface VideoRow {
   storage_path: string | null;
   youtube_id: string | null;
   category: string | null;
+  description: string | null;
+  featured: boolean;
   sort_order: number;
   created_at: string;
 }
@@ -108,6 +110,8 @@ const Admin = () => {
   const [mode, setMode] = useState<"file" | "youtube">("youtube");
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("");
+  const [description, setDescription] = useState("");
+  const [featured, setFeatured] = useState(false);
   const [addingCategory, setAddingCategory] = useState(false);
   const [newCategory, setNewCategory] = useState("");
   const [file, setFile] = useState<File | null>(null);
@@ -119,7 +123,7 @@ const Admin = () => {
   const loadVideos = useCallback(async () => {
     const { data } = await supabase
       .from("videos")
-      .select("id, title, storage_path, youtube_id, category, sort_order, created_at")
+      .select("id, title, storage_path, youtube_id, category, description, featured, sort_order, created_at")
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: false });
     const rows = (data ?? []) as VideoRow[];
@@ -186,12 +190,16 @@ const Admin = () => {
           youtube_id: ytId,
           uploaded_by: userId,
           category: cat,
+          description: description.trim() || null,
+          featured,
           sort_order: nextSortOrder(),
         });
         if (dbErr) throw dbErr;
         toast.success("Vídeo de YouTube añadido");
         setTitle("");
         setYoutubeUrl("");
+        setDescription("");
+        setFeatured(false);
         loadVideos();
       } catch (err) {
         toast.error(err instanceof Error ? err.message : "Error al añadir");
@@ -219,6 +227,8 @@ const Admin = () => {
         storage_path: path,
         uploaded_by: userId,
         category: cat,
+        description: description.trim() || null,
+        featured,
         sort_order: nextSortOrder(),
         duration_seconds: duration,
       });
@@ -226,6 +236,8 @@ const Admin = () => {
       toast.success("Vídeo subido correctamente");
       setTitle("");
       setFile(null);
+      setDescription("");
+      setFeatured(false);
       (document.getElementById("video-file") as HTMLInputElement).value = "";
       loadVideos();
     } catch (err) {
@@ -268,6 +280,18 @@ const Admin = () => {
       reordered.map((v) => supabase.from("videos").update({ sort_order: v.sort_order }).eq("id", v.id)),
     );
     toast.success("Orden actualizado");
+  };
+
+  const toggleFeatured = async (v: VideoRow) => {
+    const next = !v.featured;
+    setVideos((prev) => prev.map((x) => (x.id === v.id ? { ...x, featured: next } : x)));
+    const { error } = await supabase.from("videos").update({ featured: next }).eq("id", v.id);
+    if (error) {
+      toast.error(error.message);
+      setVideos((prev) => prev.map((x) => (x.id === v.id ? { ...x, featured: !next } : x)));
+      return;
+    }
+    toast.success(next ? "Marcado como destacado" : "Quitado de destacados");
   };
 
   const handleLogout = async () => {
@@ -402,6 +426,29 @@ const Admin = () => {
                 )}
               </div>
 
+              <div>
+                <label className="block text-sm font-medium mb-2">Descripción</label>
+                <textarea
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  rows={3}
+                  maxLength={1000}
+                  placeholder="Breve descripción del vídeo (se muestra en el destacado y en la ficha)"
+                  className="w-full bg-background border border-border rounded px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary resize-none"
+                />
+              </div>
+
+              <label className="flex items-center gap-3 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={featured}
+                  onChange={(e) => setFeatured(e.target.checked)}
+                  className="w-4 h-4 accent-primary"
+                />
+                <span className="text-sm font-medium">Marcar como destacado (aparece en la cabecera de A la Carta)</span>
+              </label>
+
+
               {mode === "youtube" ? (
                 <div>
                   <label className="block text-sm font-medium mb-2">Enlace o ID de YouTube</label>
@@ -483,6 +530,15 @@ const Admin = () => {
                       <span className="text-xs text-muted-foreground">{v.category}</span>
                     )}
                   </div>
+                  <button
+                    onClick={() => toggleFeatured(v)}
+                    title={v.featured ? "Quitar de destacados" : "Marcar como destacado"}
+                    className={`shrink-0 transition-colors ${
+                      v.featured ? "text-primary" : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    <Star size={18} className={v.featured ? "fill-current" : ""} />
+                  </button>
                   <button onClick={() => handleDelete(v)} className="text-destructive hover:opacity-80 shrink-0">
                     <Trash2 size={18} />
                   </button>
