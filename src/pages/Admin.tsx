@@ -123,7 +123,7 @@ const Admin = () => {
   const loadVideos = useCallback(async () => {
     const { data } = await supabase
       .from("videos")
-      .select("id, title, storage_path, youtube_id, category, sort_order, created_at")
+      .select("id, title, storage_path, youtube_id, category, description, featured, sort_order, created_at")
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: false });
     const rows = (data ?? []) as VideoRow[];
