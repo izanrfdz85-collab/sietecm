@@ -190,12 +190,16 @@ const Admin = () => {
           youtube_id: ytId,
           uploaded_by: userId,
           category: cat,
+          description: description.trim() || null,
+          featured,
           sort_order: nextSortOrder(),
         });
         if (dbErr) throw dbErr;
         toast.success("Vídeo de YouTube añadido");
         setTitle("");
         setYoutubeUrl("");
+        setDescription("");
+        setFeatured(false);
         loadVideos();
       } catch (err) {
         toast.error(err instanceof Error ? err.message : "Error al añadir");
