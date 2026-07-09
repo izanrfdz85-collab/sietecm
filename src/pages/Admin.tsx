@@ -282,6 +282,18 @@ const Admin = () => {
     toast.success("Orden actualizado");
   };
 
+  const toggleFeatured = async (v: VideoRow) => {
+    const next = !v.featured;
+    setVideos((prev) => prev.map((x) => (x.id === v.id ? { ...x, featured: next } : x)));
+    const { error } = await supabase.from("videos").update({ featured: next }).eq("id", v.id);
+    if (error) {
+      toast.error(error.message);
+      setVideos((prev) => prev.map((x) => (x.id === v.id ? { ...x, featured: !next } : x)));
+      return;
+    }
+    toast.success(next ? "Marcado como destacado" : "Quitado de destacados");
+  };
+
   const handleLogout = async () => {
     await supabase.auth.signOut();
     navigate("/auth");
