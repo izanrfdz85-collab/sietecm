@@ -23,7 +23,7 @@ export const useVideos = () => {
     const load = async () => {
       const { data, error } = await supabase
         .from("videos")
-        .select("id, title, storage_path, youtube_id, category, created_at, sort_order, duration_seconds")
+        .select("id, title, storage_path, youtube_id, category, description, featured, created_at, sort_order, duration_seconds")
         .order("sort_order", { ascending: true })
         .order("created_at", { ascending: false });
 
