@@ -5,7 +5,7 @@ import * as tus from "tus-js-client";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { toast } from "sonner";
-import { Trash2, Upload, GripVertical, Plus } from "lucide-react";
+import { Trash2, Upload, GripVertical, Plus, Star } from "lucide-react";
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
 const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
