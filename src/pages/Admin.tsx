@@ -422,6 +422,8 @@ const Admin = () => {
                     >
                       <Plus size={16} /> Nueva
                     </button>
+                  </div>
+                )}
               </div>
 
               <div>
@@ -446,9 +448,6 @@ const Admin = () => {
                 <span className="text-sm font-medium">Marcar como destacado (aparece en la cabecera de A la Carta)</span>
               </label>
 
-
-                )}
-              </div>
 
               {mode === "youtube" ? (
                 <div>
