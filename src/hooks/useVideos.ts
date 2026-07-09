@@ -8,6 +8,8 @@ export interface Video {
   youtubeId: string | null;
   thumbnail: string | null;
   category: string | null;
+  description: string | null;
+  featured: boolean;
   createdAt: string;
   sortOrder: number;
   durationSeconds: number | null;
