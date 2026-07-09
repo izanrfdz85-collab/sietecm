@@ -110,6 +110,8 @@ const Admin = () => {
   const [mode, setMode] = useState<"file" | "youtube">("youtube");
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("");
+  const [description, setDescription] = useState("");
+  const [featured, setFeatured] = useState(false);
   const [addingCategory, setAddingCategory] = useState(false);
   const [newCategory, setNewCategory] = useState("");
   const [file, setFile] = useState<File | null>(null);
