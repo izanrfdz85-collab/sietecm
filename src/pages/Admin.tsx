@@ -227,6 +227,8 @@ const Admin = () => {
         storage_path: path,
         uploaded_by: userId,
         category: cat,
+        description: description.trim() || null,
+        featured,
         sort_order: nextSortOrder(),
         duration_seconds: duration,
       });
@@ -234,6 +236,8 @@ const Admin = () => {
       toast.success("Vídeo subido correctamente");
       setTitle("");
       setFile(null);
+      setDescription("");
+      setFeatured(false);
       (document.getElementById("video-file") as HTMLInputElement).value = "";
       loadVideos();
     } catch (err) {
