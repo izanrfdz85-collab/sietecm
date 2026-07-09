@@ -422,7 +422,31 @@ const Admin = () => {
                     >
                       <Plus size={16} /> Nueva
                     </button>
-                  </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium mb-2">Descripción</label>
+                <textarea
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  rows={3}
+                  maxLength={1000}
+                  placeholder="Breve descripción del vídeo (se muestra en el destacado y en la ficha)"
+                  className="w-full bg-background border border-border rounded px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary resize-none"
+                />
+              </div>
+
+              <label className="flex items-center gap-3 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={featured}
+                  onChange={(e) => setFeatured(e.target.checked)}
+                  className="w-4 h-4 accent-primary"
+                />
+                <span className="text-sm font-medium">Marcar como destacado (aparece en la cabecera de A la Carta)</span>
+              </label>
+
+
                 )}
               </div>
 
