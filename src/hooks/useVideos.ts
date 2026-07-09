@@ -38,6 +38,8 @@ export const useVideos = () => {
           id: row.id,
           title: row.title,
           category: row.category ?? null,
+          description: row.description ?? null,
+          featured: row.featured ?? false,
           createdAt: row.created_at,
           sortOrder: row.sort_order ?? 0,
           durationSeconds: row.duration_seconds ?? null,
