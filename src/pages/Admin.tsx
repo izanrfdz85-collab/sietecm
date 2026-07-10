@@ -266,21 +266,25 @@ const Admin = () => {
     }
   };
 
-  const handleDelete = async (v: VideoRow) => {
-    if (!confirm(`¿Eliminar "${v.title}"?`)) return;
+  const confirmDelete = async () => {
+    const v = deleteTarget;
+    if (!v) return;
+    setDeleting(true);
     if (v.storage_path) {
       await supabase.storage.from("videos").remove([v.storage_path]);
     }
     const { error } = await supabase.from("videos").delete().eq("id", v.id);
+    setDeleting(false);
     if (error) {
       toast.error(error.message);
       return;
     }
+    setDeleteTarget(null);
     toast.success("Vídeo eliminado");
     loadVideos();
   };
 
-  const handleDrop = async (targetId: string) => {
+  const handleDrop = (targetId: string) => {
     if (!dragId || dragId === targetId) {
       setDragId(null);
       return;
@@ -294,10 +298,37 @@ const Admin = () => {
     const reordered = current.map((v, i) => ({ ...v, sort_order: i + 1 }));
     setVideos(reordered);
     setDragId(null);
-    await Promise.all(
-      reordered.map((v) => supabase.from("videos").update({ sort_order: v.sort_order }).eq("id", v.id)),
-    );
+    setOrderDirty(true);
+  };
+
+  const applyOrder = async () => {
+    setSavingOrder(true);
+    const { error } = await (async () => {
+      const results = await Promise.all(
+        videos.map((v) => supabase.from("videos").update({ sort_order: v.sort_order }).eq("id", v.id)),
+      );
+      return { error: results.find((r) => r.error)?.error ?? null };
+    })();
+    setSavingOrder(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    setOrderDirty(false);
     toast.success("Orden actualizado");
+  };
+
+  const updateCategory = async (v: VideoRow, value: string) => {
+    const cat = value || null;
+    const prev = v.category;
+    setVideos((list) => list.map((x) => (x.id === v.id ? { ...x, category: cat } : x)));
+    const { error } = await supabase.from("videos").update({ category: cat }).eq("id", v.id);
+    if (error) {
+      toast.error(error.message);
+      setVideos((list) => list.map((x) => (x.id === v.id ? { ...x, category: prev } : x)));
+      return;
+    }
+    toast.success("Categoría actualizada");
   };
 
   const toggleFeatured = async (v: VideoRow) => {
