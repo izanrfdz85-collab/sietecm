@@ -5,7 +5,19 @@ import * as tus from "tus-js-client";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { toast } from "sonner";
-import { Trash2, Upload, GripVertical, Plus, Star } from "lucide-react";
+import {
+  Trash2,
+  Upload,
+  GripVertical,
+  Plus,
+  Star,
+  Search,
+  Youtube,
+  FileVideo,
+  AlertTriangle,
+  Save,
+  X,
+} from "lucide-react";
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
 const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
@@ -119,6 +131,12 @@ const Admin = () => {
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [dragId, setDragId] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+  const [listFilter, setListFilter] = useState("all");
+  const [orderDirty, setOrderDirty] = useState(false);
+  const [savingOrder, setSavingOrder] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<VideoRow | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const loadVideos = useCallback(async () => {
     const { data } = await supabase
@@ -248,21 +266,25 @@ const Admin = () => {
     }
   };
 
-  const handleDelete = async (v: VideoRow) => {
-    if (!confirm(`¿Eliminar "${v.title}"?`)) return;
+  const confirmDelete = async () => {
+    const v = deleteTarget;
+    if (!v) return;
+    setDeleting(true);
     if (v.storage_path) {
       await supabase.storage.from("videos").remove([v.storage_path]);
     }
     const { error } = await supabase.from("videos").delete().eq("id", v.id);
+    setDeleting(false);
     if (error) {
       toast.error(error.message);
       return;
     }
+    setDeleteTarget(null);
     toast.success("Vídeo eliminado");
     loadVideos();
   };
 
-  const handleDrop = async (targetId: string) => {
+  const handleDrop = (targetId: string) => {
     if (!dragId || dragId === targetId) {
       setDragId(null);
       return;
@@ -276,10 +298,37 @@ const Admin = () => {
     const reordered = current.map((v, i) => ({ ...v, sort_order: i + 1 }));
     setVideos(reordered);
     setDragId(null);
-    await Promise.all(
-      reordered.map((v) => supabase.from("videos").update({ sort_order: v.sort_order }).eq("id", v.id)),
-    );
+    setOrderDirty(true);
+  };
+
+  const applyOrder = async () => {
+    setSavingOrder(true);
+    const { error } = await (async () => {
+      const results = await Promise.all(
+        videos.map((v) => supabase.from("videos").update({ sort_order: v.sort_order }).eq("id", v.id)),
+      );
+      return { error: results.find((r) => r.error)?.error ?? null };
+    })();
+    setSavingOrder(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    setOrderDirty(false);
     toast.success("Orden actualizado");
+  };
+
+  const updateCategory = async (v: VideoRow, value: string) => {
+    const cat = value || null;
+    const prev = v.category;
+    setVideos((list) => list.map((x) => (x.id === v.id ? { ...x, category: cat } : x)));
+    const { error } = await supabase.from("videos").update({ category: cat }).eq("id", v.id);
+    if (error) {
+      toast.error(error.message);
+      setVideos((list) => list.map((x) => (x.id === v.id ? { ...x, category: prev } : x)));
+      return;
+    }
+    toast.success("Categoría actualizada");
   };
 
   const toggleFeatured = async (v: VideoRow) => {
@@ -309,6 +358,17 @@ const Admin = () => {
     );
   }
 
+  const query = search.trim().toLowerCase();
+  const filteredVideos = videos.filter(
+    (v) =>
+      (listFilter === "all" ||
+        (listFilter === "__none__" ? !v.category : v.category === listFilter)) &&
+      (!query || v.title.toLowerCase().includes(query)),
+  );
+  const canReorder = listFilter === "all" && !query;
+
+
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
@@ -328,7 +388,8 @@ const Admin = () => {
           </div>
         ) : (
           <>
-            <form onSubmit={handleUpload} className="space-y-5 bg-muted border border-border rounded-lg p-6 mb-10">
+            <h2 className="text-2xl font-display mb-4">Subir nuevo vídeo</h2>
+            <form onSubmit={handleUpload} className="space-y-5 bg-muted border border-border rounded-lg p-6 mb-12">
               <div className="flex gap-2">
                 <button
                   type="button"
@@ -506,48 +567,190 @@ const Admin = () => {
               )}
             </form>
 
-            <h2 className="text-2xl font-display mb-2">Vídeos publicados</h2>
-            <p className="text-sm text-muted-foreground mb-4">
-              Arrastra los vídeos para cambiar el orden en el que aparecen en "A la Carta".
-            </p>
-            <div className="space-y-3">
-              {videos.length === 0 && <p className="text-muted-foreground">Aún no hay vídeos.</p>}
-              {videos.map((v) => (
-                <div
-                  key={v.id}
-                  draggable
-                  onDragStart={() => setDragId(v.id)}
-                  onDragOver={(e) => e.preventDefault()}
-                  onDrop={() => handleDrop(v.id)}
-                  className={`flex items-center gap-3 bg-muted border border-border rounded-lg px-4 py-3 cursor-move transition-opacity ${
-                    dragId === v.id ? "opacity-50" : ""
-                  }`}
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
+              <h2 className="text-2xl font-display">
+                Vídeos publicados{" "}
+                <span className="text-base text-muted-foreground font-sans">({videos.length})</span>
+              </h2>
+              {orderDirty && (
+                <button
+                  onClick={applyOrder}
+                  disabled={savingOrder}
+                  className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded font-semibold hover:bg-primary/90 transition-colors disabled:opacity-60"
                 >
-                  <GripVertical size={18} className="text-muted-foreground shrink-0" />
-                  <div className="min-w-0 flex-1">
-                    <span className="font-medium truncate block">{v.title}</span>
-                    {v.category && (
-                      <span className="text-xs text-muted-foreground">{v.category}</span>
-                    )}
-                  </div>
-                  <button
-                    onClick={() => toggleFeatured(v)}
-                    title={v.featured ? "Quitar de destacados" : "Marcar como destacado"}
-                    className={`shrink-0 transition-colors ${
-                      v.featured ? "text-primary" : "text-muted-foreground hover:text-foreground"
-                    }`}
+                  <Save size={16} />
+                  {savingOrder ? "Guardando..." : "Aplicar cambios"}
+                </button>
+              )}
+            </div>
+            <p className="text-sm text-muted-foreground mb-4">
+              Arrastra los vídeos para cambiar el orden en el que aparecen en "A la Carta". Los cambios
+              de orden solo se guardan al pulsar <strong>Aplicar cambios</strong>.
+            </p>
+
+            <div className="flex flex-col sm:flex-row gap-3 mb-5">
+              <div className="relative flex-1">
+                <Search
+                  size={16}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Buscar por título..."
+                  className="w-full bg-muted border border-border rounded pl-9 pr-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary"
+                />
+              </div>
+              <select
+                value={listFilter}
+                onChange={(e) => setListFilter(e.target.value)}
+                className="bg-muted border border-border rounded px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary"
+              >
+                <option value="all">Todas las categorías</option>
+                <option value="__none__">Sin categoría</option>
+                {categories.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {orderDirty && (
+              <div className="flex items-center gap-2 text-sm text-primary bg-primary/10 border border-primary/30 rounded px-4 py-2 mb-4">
+                <AlertTriangle size={16} />
+                Has cambiado el orden. Pulsa "Aplicar cambios" para guardarlo.
+              </div>
+            )}
+            {!canReorder && (
+              <p className="text-xs text-muted-foreground mb-4">
+                Quita la búsqueda y el filtro para poder reordenar los vídeos.
+              </p>
+            )}
+
+            <div className="space-y-3">
+              {filteredVideos.length === 0 && (
+                <p className="text-muted-foreground">
+                  {videos.length === 0 ? "Aún no hay vídeos." : "No hay vídeos que coincidan."}
+                </p>
+              )}
+              {filteredVideos.map((v) => {
+                const thumb = v.youtube_id
+                  ? `https://i.ytimg.com/vi/${v.youtube_id}/hqdefault.jpg`
+                  : null;
+                return (
+                  <div
+                    key={v.id}
+                    draggable={canReorder}
+                    onDragStart={() => canReorder && setDragId(v.id)}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={() => canReorder && handleDrop(v.id)}
+                    className={`flex items-center gap-3 bg-muted border border-border rounded-lg p-3 transition-opacity ${
+                      canReorder ? "cursor-move" : ""
+                    } ${dragId === v.id ? "opacity-50" : ""}`}
                   >
-                    <Star size={18} className={v.featured ? "fill-current" : ""} />
-                  </button>
-                  <button onClick={() => handleDelete(v)} className="text-destructive hover:opacity-80 shrink-0">
-                    <Trash2 size={18} />
-                  </button>
-                </div>
-              ))}
+                    {canReorder && (
+                      <GripVertical size={18} className="text-muted-foreground shrink-0" />
+                    )}
+                    <div className="group relative shrink-0">
+                      <div className="w-24 h-14 rounded overflow-hidden bg-background flex items-center justify-center">
+                        {thumb ? (
+                          <img src={thumb} alt={v.title} className="w-full h-full object-cover" />
+                        ) : (
+                          <FileVideo size={22} className="text-muted-foreground" />
+                        )}
+                      </div>
+                      {thumb && (
+                        <img
+                          src={thumb}
+                          alt=""
+                          className="pointer-events-none absolute left-0 top-0 z-20 w-64 h-36 rounded-lg object-cover shadow-xl border border-border opacity-0 scale-95 group-hover:opacity-100 group-hover:scale-100 transition-all"
+                        />
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <span className="font-medium truncate block">{v.title}</span>
+                      <span
+                        className={`inline-flex items-center gap-1 mt-1 text-[11px] font-medium px-2 py-0.5 rounded-full ${
+                          v.youtube_id
+                            ? "bg-red-500/15 text-red-400"
+                            : "bg-emerald-500/15 text-emerald-400"
+                        }`}
+                      >
+                        {v.youtube_id ? <Youtube size={12} /> : <FileVideo size={12} />}
+                        {v.youtube_id ? "YouTube" : "Archivo"}
+                      </span>
+                    </div>
+                    <select
+                      value={v.category ?? ""}
+                      onChange={(e) => updateCategory(v, e.target.value)}
+                      className="shrink-0 max-w-[9rem] bg-background border border-border rounded px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                    >
+                      <option value="">Sin categoría</option>
+                      {categories.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      onClick={() => toggleFeatured(v)}
+                      title={v.featured ? "Quitar de destacados" : "Marcar como destacado"}
+                      className={`shrink-0 transition-colors ${
+                        v.featured ? "text-primary" : "text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      <Star size={18} className={v.featured ? "fill-current" : ""} />
+                    </button>
+                    <button
+                      onClick={() => setDeleteTarget(v)}
+                      title="Eliminar"
+                      className="text-destructive hover:opacity-80 shrink-0"
+                    >
+                      <Trash2 size={18} />
+                    </button>
+                  </div>
+                );
+              })}
             </div>
           </>
         )}
       </div>
+
+      {deleteTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4">
+          <div className="bg-muted border border-border rounded-lg p-6 max-w-md w-full">
+            <div className="flex items-start gap-3 mb-4">
+              <div className="shrink-0 w-10 h-10 rounded-full bg-destructive/15 flex items-center justify-center">
+                <AlertTriangle size={20} className="text-destructive" />
+              </div>
+              <div>
+                <h3 className="text-lg font-semibold">¿Eliminar este vídeo?</h3>
+                <p className="text-sm text-muted-foreground mt-1">
+                  Vas a eliminar "{deleteTarget.title}". Esta acción no se puede deshacer.
+                </p>
+              </div>
+            </div>
+            <div className="flex justify-end gap-3">
+              <button
+                onClick={() => setDeleteTarget(null)}
+                disabled={deleting}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded border border-border text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <X size={16} /> Cancelar
+              </button>
+              <button
+                onClick={confirmDelete}
+                disabled={deleting}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded bg-destructive text-destructive-foreground font-semibold hover:opacity-90 transition-opacity disabled:opacity-60"
+              >
+                <Trash2 size={16} /> {deleting ? "Eliminando..." : "Eliminar"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       <Footer />
     </div>
   );
