@@ -131,6 +131,12 @@ const Admin = () => {
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [dragId, setDragId] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+  const [listFilter, setListFilter] = useState("all");
+  const [orderDirty, setOrderDirty] = useState(false);
+  const [savingOrder, setSavingOrder] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<VideoRow | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const loadVideos = useCallback(async () => {
     const { data } = await supabase
