@@ -358,6 +358,17 @@ const Admin = () => {
     );
   }
 
+  const query = search.trim().toLowerCase();
+  const filteredVideos = videos.filter(
+    (v) =>
+      (listFilter === "all" ||
+        (listFilter === "__none__" ? !v.category : v.category === listFilter)) &&
+      (!query || v.title.toLowerCase().includes(query)),
+  );
+  const canReorder = listFilter === "all" && !query;
+
+
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
