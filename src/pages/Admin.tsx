@@ -388,7 +388,8 @@ const Admin = () => {
           </div>
         ) : (
           <>
-            <form onSubmit={handleUpload} className="space-y-5 bg-muted border border-border rounded-lg p-6 mb-10">
+            <h2 className="text-2xl font-display mb-4">Subir nuevo vídeo</h2>
+            <form onSubmit={handleUpload} className="space-y-5 bg-muted border border-border rounded-lg p-6 mb-12">
               <div className="flex gap-2">
                 <button
                   type="button"
