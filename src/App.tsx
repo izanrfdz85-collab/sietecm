@@ -16,6 +16,9 @@ import Auth from "./pages/Auth.tsx";
 import Admin from "./pages/Admin.tsx";
 import ALaCarta from "./pages/ALaCarta.tsx";
 import Charangas2026 from "./pages/Charangas2026.tsx";
+import Galeria from "./pages/Galeria.tsx";
+import GaleriaAlbum from "./pages/GaleriaAlbum.tsx";
+import AdminGaleria from "./pages/AdminGaleria.tsx";
 
 const queryClient = new QueryClient();
 
