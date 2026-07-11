@@ -375,10 +375,19 @@ const Admin = () => {
       <div className="container mx-auto px-4 py-24 max-w-3xl">
         <div className="flex items-center justify-between mb-8">
           <h1 className="text-4xl font-display">Panel de vídeos</h1>
-          <button onClick={handleLogout} className="text-sm text-primary hover:underline">
-            Cerrar sesión
-          </button>
+          <div className="flex items-center gap-4">
+            <button
+              onClick={() => navigate("/admin/galeria")}
+              className="text-sm text-primary hover:underline"
+            >
+              Gestionar galería
+            </button>
+            <button onClick={handleLogout} className="text-sm text-primary hover:underline">
+              Cerrar sesión
+            </button>
+          </div>
         </div>
+
 
         {!isAdmin ? (
           <div className="bg-muted border border-border rounded-lg p-8">
