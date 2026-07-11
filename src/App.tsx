@@ -16,6 +16,9 @@ import Auth from "./pages/Auth.tsx";
 import Admin from "./pages/Admin.tsx";
 import ALaCarta from "./pages/ALaCarta.tsx";
 import Charangas2026 from "./pages/Charangas2026.tsx";
+import Galeria from "./pages/Galeria.tsx";
+import GaleriaAlbum from "./pages/GaleriaAlbum.tsx";
+import AdminGaleria from "./pages/AdminGaleria.tsx";
 
 const queryClient = new QueryClient();
 
@@ -38,6 +41,9 @@ const App = () => (
           <Route path="/admin" element={<Admin />} />
           <Route path="/a-la-carta" element={<ALaCarta />} />
           <Route path="/charangas-2026" element={<Charangas2026 />} />
+          <Route path="/galeria" element={<Galeria />} />
+          <Route path="/galeria/:id" element={<GaleriaAlbum />} />
+          <Route path="/admin/galeria" element={<AdminGaleria />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
