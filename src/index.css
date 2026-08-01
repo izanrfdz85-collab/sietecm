@@ -1,4 +1,55 @@
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap');
+/* ---------------------------------------------------------------------------
+   CuencasTV — Sistema de diseño
+   Manual de Identidad Corporativa CuencasTV v1.0
+   Tipografías de marca: Pais Alt (Black / Bold Italic) + Museo (700 / 300)
+   Coloca los archivos en /public/fonts/ (ver public/fonts/README.txt).
+   Mientras no estén, se usan sustitutos con métricas próximas.
+--------------------------------------------------------------------------- */
+@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Mulish:ital,wght@0,300;0,400;0,600;0,700;0,800;1,700;1,800&display=swap');
+
+/* Pais Alt Black — titulares de marca */
+@font-face {
+  font-family: 'Pais Alt';
+  src: url('/fonts/PaisAlt-Black.woff2') format('woff2'),
+       url('/fonts/PaisAlt-Black.woff') format('woff'),
+       url('/fonts/PaisAlt-Black.otf') format('opentype');
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Pais Alt Bold Italic — destacados y citas */
+@font-face {
+  font-family: 'Pais Alt';
+  src: url('/fonts/PaisAlt-BoldItalic.woff2') format('woff2'),
+       url('/fonts/PaisAlt-BoldItalic.woff') format('woff'),
+       url('/fonts/PaisAlt-BoldItalic.otf') format('opentype');
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* Museo 700 — subtítulos y rótulos */
+@font-face {
+  font-family: 'Museo';
+  src: url('/fonts/Museo-700.woff2') format('woff2'),
+       url('/fonts/Museo-700.woff') format('woff'),
+       url('/fonts/Museo-700.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Museo 300 — cuerpo de texto */
+@font-face {
+  font-family: 'Museo';
+  src: url('/fonts/Museo-300.woff2') format('woff2'),
+       url('/fonts/Museo-300.woff') format('woff'),
+       url('/fonts/Museo-300.otf') format('opentype');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
 
 @tailwind base;
 @tailwind components;
@@ -6,42 +57,82 @@
 
 @layer base {
   :root {
-    --background: 200 15% 6%;
-    --foreground: 180 10% 95%;
+    /* --- Paleta oficial ------------------------------------------------- */
+    /* Turquesa Nalón  #26C0BD */  --brand-nalon: 179 67% 45%;
+    /* Azul Cuenca     #006486 */  --brand-cuenca: 195 100% 26%;
+    /* Cian CASTV      #23BEFC */  --brand-castv: 197 97% 56%;
+    /* Azul CASplay    #2AAEFF */  --brand-casplay: 203 100% 58%;
 
-    --card: 200 12% 10%;
-    --card-foreground: 180 10% 95%;
+    /* Fondo azul-negro profundo (nunca negro puro) */
+    --background: 197 58% 7%;
+    --background-deep: 199 62% 4%;
+    --background-raise: 196 45% 10%;
+    --foreground: 190 24% 96%;
 
-    --popover: 200 12% 10%;
-    --popover-foreground: 180 10% 95%;
+    --card: 196 42% 11%;
+    --card-foreground: 190 24% 96%;
 
-    --primary: 180 70% 38%;
-    --primary-foreground: 0 0% 100%;
+    --popover: 197 46% 9%;
+    --popover-foreground: 190 24% 96%;
 
-    --secondary: 200 10% 14%;
-    --secondary-foreground: 180 10% 90%;
+    /* Cian CASTV = color de plataforma de vídeo (CASplay) */
+    --primary: 197 97% 56%;
+    --primary-foreground: 199 62% 6%;
 
-    --muted: 200 8% 18%;
-    --muted-foreground: 200 8% 55%;
+    --secondary: 196 34% 15%;
+    --secondary-foreground: 190 20% 92%;
 
-    --accent: 175 65% 45%;
-    --accent-foreground: 0 0% 100%;
+    --muted: 197 28% 16%;
+    --muted-foreground: 195 15% 66%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --accent: 179 67% 45%;
+    --accent-foreground: 199 62% 6%;
 
-    --border: 200 8% 18%;
-    --input: 200 8% 18%;
-    --ring: 180 70% 38%;
+    --destructive: 356 78% 56%;
+    --destructive-foreground: 0 0% 100%;
 
-    --radius: 0.5rem;
+    --border: 197 26% 19%;
+    --input: 197 26% 19%;
+    --ring: 197 97% 56%;
 
-    --gradient-hero: linear-gradient(135deg, hsl(180 70% 38% / 0.3), hsl(200 15% 6% / 0.9));
-    --gradient-card: linear-gradient(180deg, hsl(200 12% 12%), hsl(200 12% 8%));
-    --shadow-glow: 0 0 40px hsl(180 70% 38% / 0.15);
+    /* --- Radios --------------------------------------------------------- */
+    --radius: 0.75rem;
+    --radius-media: 0.875rem;
 
-    --font-display: 'Bebas Neue', sans-serif;
-    --font-body: 'Inter', sans-serif;
+    /* --- Degradado de marca oficial: 160°, Nalón → Cuenca --------------- */
+    --gradient-brand: linear-gradient(160deg, hsl(var(--brand-nalon)), hsl(var(--brand-cuenca)));
+    --gradient-brand-soft: linear-gradient(160deg, hsl(var(--brand-nalon) / 0.22), hsl(var(--brand-cuenca) / 0.28));
+    --gradient-page: linear-gradient(160deg, hsl(196 52% 10%) 0%, hsl(var(--background)) 42%, hsl(var(--background-deep)) 100%);
+    --gradient-media: linear-gradient(to top, hsl(var(--background-deep) / 0.92) 0%, hsl(var(--background-deep) / 0.45) 45%, transparent 100%);
+
+    /* --- Liquid glass --------------------------------------------------- */
+    --glass-blur: 22px;
+    --glass-tint: hsl(var(--brand-cuenca) / 0.14);
+    --glass-tint-strong: hsl(var(--brand-cuenca) / 0.24);
+    --glass-border: hsl(0 0% 100% / 0.14);
+    --glass-highlight: linear-gradient(to bottom, hsl(0 0% 100% / 0.13), hsl(0 0% 100% / 0) 58%);
+
+    /* --- Sombras -------------------------------------------------------- */
+    --shadow-sm: 0 1px 2px hsl(var(--background-deep) / 0.5);
+    --shadow-card: 0 10px 30px -14px hsl(var(--background-deep) / 0.9);
+    --shadow-float: 0 18px 50px -20px hsl(var(--background-deep) / 0.95);
+    --shadow-glow: 0 0 42px hsl(var(--brand-castv) / 0.28);
+
+    /* --- Movimiento ----------------------------------------------------- */
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --dur-fast: 140ms;
+    --dur: 220ms;
+    --dur-slow: 420ms;
+
+    /* Sidebar (panel de administración) */
+    --sidebar-background: 197 46% 9%;
+    --sidebar-foreground: 190 20% 92%;
+    --sidebar-primary: 197 97% 56%;
+    --sidebar-primary-foreground: 199 62% 6%;
+    --sidebar-accent: 196 34% 15%;
+    --sidebar-accent-foreground: 190 20% 92%;
+    --sidebar-border: 197 26% 19%;
+    --sidebar-ring: 197 97% 56%;
   }
 }
 
@@ -50,13 +141,276 @@
     @apply border-border;
   }
 
-  body {
-    @apply bg-background text-foreground;
-    font-family: var(--font-body);
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-display);
-    letter-spacing: 0.04em;
+  body {
+    @apply bg-background text-foreground antialiased;
+    background-image: var(--gradient-page);
+    background-attachment: fixed;
+    font-family: 'Museo', 'Mulish', system-ui, sans-serif;
+    font-weight: 300;
+    font-size: 1rem;
+    line-height: 1.65;
+  }
+
+  /* Museo 700 para subtítulos y rótulos */
+  h2, h3, h4, h5, h6 {
+    font-family: 'Museo', 'Mulish', system-ui, sans-serif;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  /* Pais Alt Black solo para titulares de marca */
+  h1 {
+    font-family: 'Pais Alt', 'Archivo Black', system-ui, sans-serif;
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -0.015em;
+    text-transform: uppercase;
+  }
+
+  ::selection {
+    background: hsl(var(--brand-castv) / 0.3);
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+
+  /* Scrollbars discretas */
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground) / 0.5); }
+}
+
+@layer components {
+  /* ---- Tipografía de marca ------------------------------------------- */
+  .brand-title {
+    font-family: 'Pais Alt', 'Archivo Black', system-ui, sans-serif;
+    font-weight: 900;
+    text-transform: uppercase;
+    line-height: 0.95;
+    letter-spacing: -0.015em;
+  }
+
+  .brand-quote {
+    font-family: 'Pais Alt', 'Archivo Black', system-ui, sans-serif;
+    font-weight: 700;
+    font-style: italic;
+    line-height: 1.25;
+  }
+
+  .label-museo {
+    font-family: 'Museo', 'Mulish', system-ui, sans-serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: 0.6875rem;
+  }
+
+  .prose-museo {
+    font-weight: 300;
+    line-height: 1.75;
+    max-width: 68ch;
+  }
+
+  .prose-museo p + p { margin-top: 1rem; }
+
+  .text-gradient-brand {
+    background: var(--gradient-brand);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* ---- Liquid glass --------------------------------------------------- */
+  .glass {
+    position: relative;
+    background-color: var(--glass-tint);
+    backdrop-filter: blur(var(--glass-blur)) saturate(150%);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(150%);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow-float);
+  }
+
+  .glass-strong {
+    background-color: var(--glass-tint-strong);
+  }
+
+  /* Reflejo de luz sutil en la parte superior del cristal */
+  .glass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--glass-highlight);
+    pointer-events: none;
+  }
+
+  .glass > * { position: relative; }
+
+  /* ---- Superficies de contenido (sólidas, no cristal) ---------------- */
+  .surface {
+    background-color: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--radius);
+  }
+
+  /* ---- Miniaturas ----------------------------------------------------- */
+  .media-frame {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-media);
+    background-color: hsl(var(--background-deep));
+    border: 1px solid hsl(var(--border));
+    transition: border-color var(--dur) var(--ease-out),
+                box-shadow var(--dur) var(--ease-out),
+                transform var(--dur) var(--ease-out);
+  }
+
+  .group:hover .media-frame,
+  .media-frame:hover {
+    border-color: hsl(var(--primary) / 0.55);
+    box-shadow: var(--shadow-glow);
+  }
+
+  .media-frame img,
+  .media-frame video {
+    transition: transform var(--dur-slow) var(--ease-out);
+  }
+
+  .group:hover .media-frame img,
+  .group:hover .media-frame video {
+    transform: scale(1.045);
+  }
+
+  /* Velo inferior para legibilidad del texto sobre imagen */
+  .media-scrim::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--gradient-media);
+    pointer-events: none;
+  }
+
+  /* ---- Etiquetas de categoría ---------------------------------------- */
+  .badge-cat {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-family: 'Museo', 'Mulish', system-ui, sans-serif;
+    font-weight: 700;
+    font-size: 0.625rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    padding: 0.25rem 0.5rem;
+    border-radius: 9999px;
+    background-color: hsl(var(--primary) / 0.16);
+    color: hsl(var(--primary));
+    border: 1px solid hsl(var(--primary) / 0.28);
+    white-space: nowrap;
+  }
+
+  .badge-cat-brand {
+    background-image: var(--gradient-brand);
+    background-color: transparent;
+    color: hsl(0 0% 100%);
+    border-color: transparent;
+  }
+
+  .badge-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: 'Museo', 'Mulish', system-ui, sans-serif;
+    font-weight: 700;
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    padding: 0.25rem 0.625rem;
+    border-radius: 9999px;
+    background-color: hsl(var(--destructive) / 0.18);
+    color: hsl(var(--destructive));
+    border: 1px solid hsl(var(--destructive) / 0.35);
+  }
+
+  /* ---- Enlaces de navegación ----------------------------------------- */
+  .nav-link {
+    position: relative;
+    font-family: 'Museo', 'Mulish', system-ui, sans-serif;
+    font-weight: 700;
+    font-size: 0.8125rem;
+    letter-spacing: 0.02em;
+    color: hsl(var(--muted-foreground));
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -0.5rem;
+    height: 2px;
+    border-radius: 2px;
+    background-image: var(--gradient-brand);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--dur) var(--ease-out);
+  }
+
+  .nav-link:hover { color: hsl(var(--foreground)); }
+  .nav-link:hover::after { transform: scaleX(0.4); }
+
+  .nav-link[data-active="true"] {
+    color: hsl(var(--primary));
+  }
+  .nav-link[data-active="true"]::after { transform: scaleX(1); }
+
+  /* ---- Contenedor de página ------------------------------------------ */
+  .shell {
+    width: 100%;
+    max-width: 88rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+
+  @media (min-width: 768px) {
+    .shell { padding-inline: 2rem; }
+  }
+
+  /* ---- Fila de sección ----------------------------------------------- */
+  .section-pad { padding-block: 4rem; }
+
+  @media (min-width: 768px) {
+    .section-pad { padding-block: 6rem; }
+  }
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  .bg-gradient-brand { background-image: var(--gradient-brand); }
+  .bg-gradient-brand-soft { background-image: var(--gradient-brand-soft); }
+}
+
+/* Respeta la preferencia de movimiento reducido del sistema */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

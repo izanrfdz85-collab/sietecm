@@ -1,7 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
-import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import Index from "./pages/Index.tsx";
 import NotFound from "./pages/NotFound.tsx";
@@ -13,19 +12,25 @@ import AvisoLegal from "./pages/AvisoLegal.tsx";
 import Privacidad from "./pages/Privacidad.tsx";
 import Cookies from "./pages/Cookies.tsx";
 import Auth from "./pages/Auth.tsx";
-import Admin from "./pages/Admin.tsx";
 import ALaCarta from "./pages/ALaCarta.tsx";
 import Charangas2026 from "./pages/Charangas2026.tsx";
 import Galeria from "./pages/Galeria.tsx";
 import GaleriaAlbum from "./pages/GaleriaAlbum.tsx";
-import AdminGaleria from "./pages/AdminGaleria.tsx";
+import AdminLayout from "./pages/admin/AdminLayout.tsx";
+import AdminDashboard from "./pages/admin/AdminDashboard.tsx";
+import AdminVideos from "./pages/admin/AdminVideos.tsx";
+import AdminGaleriaPage from "./pages/admin/AdminGaleriaPage.tsx";
+import AdminHero from "./pages/admin/AdminHero.tsx";
+import AdminCategorias from "./pages/admin/AdminCategorias.tsx";
+import AdminDirecto from "./pages/admin/AdminDirecto.tsx";
+import AdminAjustes from "./pages/admin/AdminAjustes.tsx";
+import AdminApariencia from "./pages/admin/AdminApariencia.tsx";
 
 const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
-      <Toaster />
       <Sonner />
       <BrowserRouter>
         <Routes>
@@ -38,12 +43,22 @@ const App = () => (
           <Route path="/privacidad" element={<Privacidad />} />
           <Route path="/cookies" element={<Cookies />} />
           <Route path="/auth" element={<Auth />} />
-          <Route path="/admin" element={<Admin />} />
           <Route path="/a-la-carta" element={<ALaCarta />} />
           <Route path="/charangas-2026" element={<Charangas2026 />} />
           <Route path="/galeria" element={<Galeria />} />
           <Route path="/galeria/:id" element={<GaleriaAlbum />} />
-          <Route path="/admin/galeria" element={<AdminGaleria />} />
+
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<AdminDashboard />} />
+            <Route path="videos" element={<AdminVideos />} />
+            <Route path="galeria" element={<AdminGaleriaPage />} />
+            <Route path="destacados" element={<AdminHero />} />
+            <Route path="categorias" element={<AdminCategorias />} />
+            <Route path="directo" element={<AdminDirecto />} />
+            <Route path="ajustes" element={<AdminAjustes />} />
+            <Route path="apariencia" element={<AdminApariencia />} />
+          </Route>
+
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

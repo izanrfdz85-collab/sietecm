@@ -4,11 +4,13 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { useAlbum, formatAlbumDate, type GalleryImage } from "@/hooks/useGallery";
 import { ArrowLeft, X, ChevronLeft, ChevronRight, Download, Images } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { EmptyState, ErrorState, Reveal } from "@/components/StateBlocks";
 
 const GaleriaAlbum = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { album, images, loading } = useAlbum(id);
+  const { album, images, loading, reload } = useAlbum(id);
   const [current, setCurrent] = useState<number | null>(null);
 
   const close = useCallback(() => setCurrent(null), []);
@@ -48,58 +50,71 @@ const GaleriaAlbum = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen">
       <Navbar />
-      <main className="container mx-auto px-4 pt-32 pb-16">
-        <button
-          onClick={() => navigate("/galeria")}
-          className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-primary transition-colors mb-6"
-        >
-          <ArrowLeft size={16} /> Volver a Galería
-        </button>
+      <main className="shell pb-24 pt-40">
+        <Button variant="ghost" className="mb-6" onClick={() => navigate("/galeria")}>
+          <ArrowLeft /> Volver a Galería
+        </Button>
 
         {loading ? (
-          <div className="columns-2 md:columns-3 gap-4 space-y-4">
+          <div className="columns-2 gap-4 [&>*]:mb-4 md:columns-3">
             {Array.from({ length: 9 }).map((_, i) => (
-              <div key={i} className="aspect-square bg-muted rounded-lg animate-pulse" />
+              <div key={i} className="aspect-square animate-pulse rounded-media bg-muted/60" />
             ))}
           </div>
         ) : !album ? (
-          <p className="text-muted-foreground">Álbum no encontrado.</p>
+          <ErrorState
+            title="Álbum no encontrado"
+            description="Puede que el álbum se haya eliminado o que el enlace no sea correcto."
+            onRetry={reload}
+          />
         ) : (
           <>
-            <div className="mb-8">
-              <h1 className="text-4xl md:text-5xl font-display">{album.title}</h1>
-              <div className="flex flex-wrap items-center gap-3 mt-2 text-muted-foreground">
+            <header className="mb-10 space-y-2">
+              <span className="label-museo block text-primary">Álbum</span>
+              <h1 className="text-h1 md:text-h1-lg">{album.title}</h1>
+              <div className="flex flex-wrap items-center gap-3 text-small text-muted-foreground">
                 {album.eventDate && <span>{formatAlbumDate(album.eventDate)}</span>}
-                <span>·</span>
-                <span>{images.length} {images.length === 1 ? "foto" : "fotos"}</span>
+                <span aria-hidden>·</span>
+                <span>
+                  {images.length} {images.length === 1 ? "foto" : "fotos"}
+                </span>
               </div>
-              {album.description && <p className="mt-3 text-muted-foreground max-w-2xl">{album.description}</p>}
-            </div>
+              {album.description && (
+                <p className="prose-museo pt-2 text-small text-muted-foreground">
+                  {album.description}
+                </p>
+              )}
+            </header>
 
             {images.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-20 text-center">
-                <Images size={48} className="text-muted-foreground mb-4" />
-                <p className="text-muted-foreground">Este álbum todavía no tiene fotos.</p>
-              </div>
+              <EmptyState
+                icon={Images}
+                title="Álbum vacío"
+                description="Este álbum todavía no tiene fotos. Vuelve pronto."
+              />
             ) : (
-              <div className="columns-2 md:columns-3 lg:columns-4 gap-4 [&>*]:mb-4">
+              <div className="columns-2 gap-4 [&>*]:mb-4 md:columns-3 lg:columns-4">
                 {images.map((img, idx) => (
-                  <button
-                    key={img.id}
-                    onClick={() => setCurrent(idx)}
-                    className="block w-full break-inside-avoid rounded-lg overflow-hidden bg-muted group"
-                  >
-                    {img.url && (
-                      <img
-                        src={img.url}
-                        alt={album.title}
-                        loading="lazy"
-                        className="w-full h-auto transition-transform duration-500 group-hover:scale-105"
-                      />
-                    )}
-                  </button>
+                  <Reveal key={img.id} delay={Math.min(idx, 8) * 40}>
+                    <button
+                      onClick={() => setCurrent(idx)}
+                      className="group block w-full break-inside-avoid"
+                      aria-label={`Abrir foto ${idx + 1}`}
+                    >
+                      <div className="media-frame">
+                        {img.url && (
+                          <img
+                            src={img.url}
+                            alt={album.title}
+                            loading="lazy"
+                            className="h-auto w-full"
+                          />
+                        )}
+                      </div>
+                    </button>
+                  </Reveal>
                 ))}
               </div>
             )}
@@ -108,48 +123,46 @@ const GaleriaAlbum = () => {
       </main>
 
       {current !== null && images[current] && (
-        <div className="fixed inset-0 z-[100] bg-black/95 flex items-center justify-center">
-          <button
-            onClick={close}
-            className="absolute top-4 right-4 z-10 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors"
-            aria-label="Cerrar"
-          >
-            <X size={22} />
-          </button>
-          <div className="absolute top-4 left-4 z-10 text-sm text-white/80 bg-black/40 px-3 py-1.5 rounded-full">
+        <div className="fixed inset-0 z-[100] flex animate-fade-in items-center justify-center bg-surface-deep/95">
+          <div className="glass absolute left-4 top-4 z-10 rounded-full px-3 py-1.5 text-meta font-museo">
             {current + 1} / {images.length}
           </div>
-          <button
-            onClick={() => download(images[current]!)}
-            className="absolute top-4 right-20 z-10 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors"
-            aria-label="Descargar"
-          >
-            <Download size={20} />
-          </button>
+          <div className="absolute right-4 top-4 z-10 flex gap-2">
+            <Button variant="glass" size="icon" onClick={() => download(images[current]!)} aria-label="Descargar">
+              <Download />
+            </Button>
+            <Button variant="glass" size="icon" onClick={close} aria-label="Cerrar">
+              <X />
+            </Button>
+          </div>
 
           {images.length > 1 && (
             <>
-              <button
+              <Button
+                variant="glass"
+                size="icon"
                 onClick={prev}
-                className="absolute left-2 md:left-6 z-10 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors"
                 aria-label="Anterior"
+                className="absolute left-2 z-10 h-12 w-12 rounded-full md:left-6"
               >
-                <ChevronLeft size={26} />
-              </button>
-              <button
+                <ChevronLeft />
+              </Button>
+              <Button
+                variant="glass"
+                size="icon"
                 onClick={next}
-                className="absolute right-2 md:right-6 z-10 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors"
                 aria-label="Siguiente"
+                className="absolute right-2 z-10 h-12 w-12 rounded-full md:right-6"
               >
-                <ChevronRight size={26} />
-              </button>
+                <ChevronRight />
+              </Button>
             </>
           )}
 
           <img
             src={images[current]!.url ?? ""}
             alt={album?.title ?? ""}
-            className="max-h-[88vh] max-w-[92vw] object-contain select-none"
+            className="max-h-[88vh] max-w-[92vw] animate-fade-in select-none rounded-media object-contain"
           />
         </div>
       )}

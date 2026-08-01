@@ -1,14 +1,17 @@
 import { Link } from "react-router-dom";
-import logo from "@/assets/logo.png";
+import { Facebook, Instagram, Music2, Youtube } from "lucide-react";
+import defaultLogo from "@/assets/logo.png";
+import { useSiteSettings } from "@/hooks/useSiteSettings";
+import { useSignedAsset } from "@/hooks/useSignedAsset";
 
 const footerColumns = [
   {
-    title: "Programación",
+    title: "Contenido",
     links: [
-      { label: "Parrilla TV", href: "/#programacion" },
-      { label: "Shows", href: "/#shows" },
-      { label: "Películas", href: "/#peliculas" },
-      { label: "Documentales", href: "/#documentales" },
+      { label: "En Directo", href: "/#envivo" },
+      { label: "A La Carta", href: "/a-la-carta" },
+      { label: "Galería", href: "/galeria" },
+      { label: "Programación", href: "/#programacion" },
     ],
   },
   {
@@ -32,38 +35,82 @@ const footerColumns = [
 ];
 
 const Footer = () => {
+  const { settings } = useSiteSettings();
+  const signedLogo = useSignedAsset(settings.general.logoPath);
+  const logo = signedLogo ?? defaultLogo;
+  const { siteName, tagline, contactEmail, contactPhone, contactAddress } = settings.general;
+  const { instagram, facebook, youtube, tiktok } = settings.social;
+
+  const socials = [
+    { href: instagram, label: "Instagram", Icon: Instagram },
+    { href: facebook, label: "Facebook", Icon: Facebook },
+    { href: youtube, label: "YouTube", Icon: Youtube },
+    { href: tiktok, label: "TikTok", Icon: Music2 },
+  ].filter((s) => !!s.href);
+
   return (
-    <footer className="border-t border-border bg-card">
-      <div className="container mx-auto px-4 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-          <div>
-            <div className="flex items-center gap-3 mb-4">
-              <img src={logo} alt="CuencasTV" width={220} height={68} className="h-16 w-auto" />
-              <span className="font-display text-2xl">CUENCASTV</span>
+    <footer className="relative border-t border-border bg-surface-deep/70">
+      <div className="absolute inset-x-0 top-0 h-px bg-gradient-brand opacity-60" />
+      <div className="shell py-16">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-4">
+          <div className="space-y-4">
+            <div className="flex items-center gap-4">
+              <img src={logo} alt={siteName} width={220} height={68} className="h-16 w-auto" />
+              <span className="brand-title text-h3">{siteName}</span>
             </div>
-            <p className="text-sm text-muted-foreground">
-              Tu canal de televisión favorito. Entretenimiento, noticias y mucho más, las 24 horas del día.
-            </p>
+            <p className="max-w-xs text-small text-muted-foreground">{tagline}</p>
+
+            {socials.length > 0 && (
+              <div className="flex gap-2 pt-1">
+                {socials.map(({ href, label, Icon }) => (
+                  <a
+                    key={label}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    className="flex h-10 w-10 items-center justify-center rounded-lg border border-border text-muted-foreground transition-all duration-200 ease-brand hover:border-primary/60 hover:text-primary"
+                  >
+                    <Icon size={18} />
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
 
           {footerColumns.map((col) => (
-            <div key={col.title}>
-              <h4 className="font-display text-lg mb-4">{col.title}</h4>
-              <ul className="space-y-2">
+            <nav key={col.title} aria-label={col.title}>
+              <h3 className="label-museo mb-4 text-primary">{col.title}</h3>
+              <ul className="space-y-2.5">
                 {col.links.map((link) => (
                   <li key={link.label}>
-                    <Link to={link.href} className="text-sm text-muted-foreground hover:text-primary transition-colors">
+                    <Link
+                      to={link.href}
+                      className="text-small text-muted-foreground transition-colors duration-200 ease-brand hover:text-primary"
+                    >
                       {link.label}
                     </Link>
                   </li>
                 ))}
               </ul>
-            </div>
+            </nav>
           ))}
         </div>
 
-        <div className="mt-12 pt-6 border-t border-border text-center text-xs text-muted-foreground">
-          © 2026 CuencasTV. Todos los derechos reservados.
+        {(contactEmail || contactPhone || contactAddress) && (
+          <div className="mt-10 flex flex-wrap gap-x-8 gap-y-2 border-t border-border pt-6 text-meta text-muted-foreground">
+            {contactEmail && (
+              <a href={`mailto:${contactEmail}`} className="transition-colors hover:text-primary">
+                {contactEmail}
+              </a>
+            )}
+            {contactPhone && <span>{contactPhone}</span>}
+            {contactAddress && <span>{contactAddress}</span>}
+          </div>
+        )}
+
+        <div className="mt-8 border-t border-border pt-6 text-center text-meta text-muted-foreground">
+          © {new Date().getFullYear()} {siteName}. Todos los derechos reservados.
         </div>
       </div>
     </footer>
