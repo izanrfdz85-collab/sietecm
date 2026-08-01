@@ -1,52 +1,52 @@
 import { Clock } from "lucide-react";
+import { Reveal, SectionHeading } from "@/components/StateBlocks";
+import { useSiteSettings, type ScheduleSlot } from "@/hooks/useSiteSettings";
 
-const schedule = [
-  { time: "06:00", title: "EMISIÓN EN PRUEBAS", category: "Emisión en pruebas", live: false },
-  { time: "09:00", title: "EMISIÓN EN PRUEBAS", category: "Emisión en pruebas", live: false },
-  { time: "12:00", title: "EMISIÓN EN PRUEBAS", category: "Emisión en pruebas", live: false },
-  { time: "14:00", title: "EMISIÓN EN PRUEBAS", category: "Emisión en pruebas", live: false },
-  { time: "16:00", title: "EMISIÓN EN PRUEBAS", category: "Emisión en pruebas", live: false },
-  { time: "19:00", title: "EMISIÓN EN PRUEBAS", category: "Emisión en pruebas", live: false },
-  { time: "21:00", title: "EMISIÓN EN PRUEBAS", category: "Emisión en pruebas", live: false },
-  { time: "23:00", title: "EMISIÓN EN PRUEBAS", category: "Emisión en pruebas", live: false },
-];
+const FALLBACK: ScheduleSlot[] = [
+  "06:00",
+  "09:00",
+  "12:00",
+  "14:00",
+  "16:00",
+  "19:00",
+  "21:00",
+  "23:00",
+].map((time) => ({ time, title: "EMISIÓN EN PRUEBAS", category: "Emisión en pruebas" }));
 
 const ProgramSchedule = () => {
-  return (
-    <section id="programacion" className="bg-card py-16">
-      <div className="container mx-auto px-4">
-        <div className="flex items-center justify-between mb-8">
-          <h2 className="text-4xl md:text-5xl font-display">PROGRAMACIÓN DE HOY</h2>
-          <div className="hidden md:flex items-center gap-2 text-muted-foreground">
-            <Clock size={16} />
-            <span className="text-sm">Horario local</span>
-          </div>
-        </div>
+  const { settings } = useSiteSettings();
+  const schedule = settings.live.schedule.length > 0 ? settings.live.schedule : FALLBACK;
 
-        <div className="space-y-1">
-          {schedule.map((item) => (
-            <div
-              key={item.time}
-              className="flex items-center gap-4 md:gap-8 p-4 rounded-lg hover:bg-muted/50 transition-colors group cursor-pointer"
-            >
-              <span className="font-display text-2xl text-muted-foreground w-16 shrink-0">
-                {item.time}
-              </span>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-3">
-                  <h3 className="font-semibold truncate group-hover:text-primary transition-colors">
+  return (
+    <section id="programacion" className="section-pad">
+      <div className="shell">
+        <SectionHeading
+          eyebrow="Parrilla"
+          title="PROGRAMACIÓN DE HOY"
+          action={
+            <span className="hidden items-center gap-2 text-small text-muted-foreground md:flex">
+              <Clock size={16} /> Horario local
+            </span>
+          }
+        />
+
+        <div className="surface divide-y divide-border overflow-hidden">
+          {schedule.map((item, i) => (
+            <Reveal key={`${item.time}-${i}`} delay={i * 30}>
+              <div className="group flex items-center gap-4 px-4 py-4 transition-colors duration-200 ease-brand hover:bg-primary/5 md:gap-8 md:px-6">
+                <span className="brand-title w-20 shrink-0 text-h3 text-muted-foreground transition-colors duration-200 group-hover:text-primary">
+                  {item.time}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <h3 className="truncate text-h4 transition-colors duration-200 group-hover:text-primary">
                     {item.title}
                   </h3>
-                  {item.live && (
-                    <span className="shrink-0 flex items-center gap-1.5 bg-primary/20 text-primary text-xs font-bold px-2 py-0.5 rounded-full">
-                      <span className="w-1.5 h-1.5 bg-primary rounded-full animate-pulse" />
-                      EN VIVO
-                    </span>
+                  {item.category && (
+                    <p className="text-small text-muted-foreground">{item.category}</p>
                   )}
                 </div>
-                <p className="text-sm text-muted-foreground">{item.category}</p>
               </div>
-            </div>
+            </Reveal>
           ))}
         </div>
       </div>

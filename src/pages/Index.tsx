@@ -1,6 +1,5 @@
 import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
-
 import ProgramSchedule from "@/components/ProgramSchedule";
 import NewsSection from "@/components/NewsSection";
 import LiveSection from "@/components/LiveSection";
@@ -9,14 +8,15 @@ import Footer from "@/components/Footer";
 
 const Index = () => {
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen">
       <Navbar />
-      <HeroSection />
-      <LiveSection />
-      <ALaCartaSection />
-      
-      <ProgramSchedule />
-      <NewsSection />
+      <main>
+        <HeroSection />
+        <LiveSection />
+        <ALaCartaSection />
+        <ProgramSchedule />
+        <NewsSection />
+      </main>
       <Footer />
     </div>
   );
