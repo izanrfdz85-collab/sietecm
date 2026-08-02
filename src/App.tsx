@@ -24,7 +24,9 @@ import AdminHero from "./pages/admin/AdminHero.tsx";
 import AdminCategorias from "./pages/admin/AdminCategorias.tsx";
 import AdminDirecto from "./pages/admin/AdminDirecto.tsx";
 import AdminAjustes from "./pages/admin/AdminAjustes.tsx";
+import AdminPaginas from "./pages/admin/AdminPaginas.tsx";
 import AdminApariencia from "./pages/admin/AdminApariencia.tsx";
+
 
 const queryClient = new QueryClient();
 
