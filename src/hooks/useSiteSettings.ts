@@ -158,7 +158,9 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     notFoundText: "La página que buscas no existe o ha cambiado de sitio.",
     notFoundImagePath: null,
   },
+  pages: DEFAULT_PAGES,
 };
+
 
 export type SettingsKey = keyof SiteSettings;
 
@@ -183,7 +185,15 @@ export const useSiteSettings = () => {
         live: merge(DEFAULT_SETTINGS.live, map.get("live")),
         legal: merge(DEFAULT_SETTINGS.legal, map.get("legal")),
         appearance: merge(DEFAULT_SETTINGS.appearance, map.get("appearance")),
+        pages: (() => {
+          const incoming = (map.get("pages") ?? {}) as Partial<PagesSettings>;
+          const keys = Object.keys(DEFAULT_PAGES) as (keyof PagesSettings)[];
+          return Object.fromEntries(
+            keys.map((k) => [k, merge(DEFAULT_PAGES[k], incoming?.[k])]),
+          ) as PagesSettings;
+        })(),
       };
+
     },
   });
 
