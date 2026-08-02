@@ -24,7 +24,9 @@ import AdminHero from "./pages/admin/AdminHero.tsx";
 import AdminCategorias from "./pages/admin/AdminCategorias.tsx";
 import AdminDirecto from "./pages/admin/AdminDirecto.tsx";
 import AdminAjustes from "./pages/admin/AdminAjustes.tsx";
+import AdminPaginas from "./pages/admin/AdminPaginas.tsx";
 import AdminApariencia from "./pages/admin/AdminApariencia.tsx";
+
 
 const queryClient = new QueryClient();
 
@@ -56,6 +58,8 @@ const App = () => (
             <Route path="categorias" element={<AdminCategorias />} />
             <Route path="directo" element={<AdminDirecto />} />
             <Route path="ajustes" element={<AdminAjustes />} />
+            <Route path="paginas" element={<AdminPaginas />} />
+
             <Route path="apariencia" element={<AdminApariencia />} />
           </Route>
 

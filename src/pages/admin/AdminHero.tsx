@@ -25,7 +25,20 @@ interface FormState {
   active: boolean;
 }
 
+const HERO_DESTINATIONS = [
+  { value: "/a-la-carta", label: "A la carta" },
+  { value: "/galeria", label: "Galería" },
+  { value: "/charangas-2026", label: "Charangas 2026" },
+  { value: "/sobre-nosotros", label: "Sobre nosotros" },
+  { value: "/publicidad", label: "Publicidad" },
+  { value: "/trabaja-con-nosotros", label: "Trabaja con nosotros" },
+  { value: "/contacto", label: "Contacto" },
+  { value: "/#directo", label: "En Directo (portada)" },
+  { value: "/#programacion", label: "Programación (portada)" },
+];
+
 const emptyForm: FormState = {
+
   badge: "",
   title: "",
   subtitle: "",
@@ -297,20 +310,42 @@ const AdminHero = () => {
                 placeholder="https://..."
               />
             </Field>
+            <datalist id="hero-destinos">
+              {HERO_DESTINATIONS.map((d) => (
+                <option key={d.value} value={d.value}>{d.label}</option>
+              ))}
+            </datalist>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Field label="Texto botón principal">
                 <Input value={form.primaryLabel} onChange={(e) => update({ primaryLabel: e.target.value })} />
               </Field>
-              <Field label="Enlace botón principal">
-                <Input value={form.primaryHref} onChange={(e) => update({ primaryHref: e.target.value })} />
+              <Field
+                label="Enlace botón principal"
+                hint="Elige una página del sitio o pega una URL completa (https://...)."
+              >
+                <Input
+                  list="hero-destinos"
+                  value={form.primaryHref}
+                  onChange={(e) => update({ primaryHref: e.target.value })}
+                  placeholder="/a-la-carta"
+                />
               </Field>
               <Field label="Texto botón secundario">
                 <Input value={form.secondaryLabel} onChange={(e) => update({ secondaryLabel: e.target.value })} />
               </Field>
-              <Field label="Enlace botón secundario">
-                <Input value={form.secondaryHref} onChange={(e) => update({ secondaryHref: e.target.value })} />
+              <Field
+                label="Enlace botón secundario"
+                hint="Si lo dejas vacío, el botón no se mostrará."
+              >
+                <Input
+                  list="hero-destinos"
+                  value={form.secondaryHref}
+                  onChange={(e) => update({ secondaryHref: e.target.value })}
+                  placeholder="/charangas-2026"
+                />
               </Field>
             </div>
+
           </Panel>
 
           <Panel title="Vista previa">
