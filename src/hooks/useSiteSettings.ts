@@ -190,7 +190,7 @@ export const useSiteSettings = () => {
           const keys = Object.keys(DEFAULT_PAGES) as (keyof PagesSettings)[];
           return Object.fromEntries(
             keys.map((k) => [k, merge(DEFAULT_PAGES[k], incoming?.[k])]),
-          ) as PagesSettings;
+          ) as unknown as PagesSettings;
         })(),
       };
 
