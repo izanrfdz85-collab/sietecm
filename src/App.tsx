@@ -58,6 +58,8 @@ const App = () => (
             <Route path="categorias" element={<AdminCategorias />} />
             <Route path="directo" element={<AdminDirecto />} />
             <Route path="ajustes" element={<AdminAjustes />} />
+            <Route path="paginas" element={<AdminPaginas />} />
+
             <Route path="apariencia" element={<AdminApariencia />} />
           </Route>
 

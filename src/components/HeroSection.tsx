@@ -39,13 +39,19 @@ const HeroSection = () => {
   }, [count]);
 
   const go = (href: string | null) => {
-    if (!href) return;
-    if (/^https?:\/\//i.test(href)) {
-      window.open(href, "_blank", "noopener,noreferrer");
+    const target = href?.trim();
+    if (!target) return;
+    if (/^https?:\/\//i.test(target)) {
+      window.open(target, "_blank", "noopener,noreferrer");
       return;
     }
-    navigate(href);
+    if (target.startsWith("#")) {
+      document.querySelector(target)?.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+    navigate(target.startsWith("/") ? target : `/${target}`);
   };
+
 
   return (
     <section className="relative flex min-h-[620px] items-end overflow-hidden pb-16 pt-40 md:min-h-[86vh] md:pb-24">
