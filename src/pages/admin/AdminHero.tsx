@@ -25,7 +25,20 @@ interface FormState {
   active: boolean;
 }
 
+const HERO_DESTINATIONS = [
+  { value: "/a-la-carta", label: "A la carta" },
+  { value: "/galeria", label: "Galería" },
+  { value: "/charangas-2026", label: "Charangas 2026" },
+  { value: "/sobre-nosotros", label: "Sobre nosotros" },
+  { value: "/publicidad", label: "Publicidad" },
+  { value: "/trabaja-con-nosotros", label: "Trabaja con nosotros" },
+  { value: "/contacto", label: "Contacto" },
+  { value: "/#directo", label: "En Directo (portada)" },
+  { value: "/#programacion", label: "Programación (portada)" },
+];
+
 const emptyForm: FormState = {
+
   badge: "",
   title: "",
   subtitle: "",
