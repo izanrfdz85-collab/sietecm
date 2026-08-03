@@ -13,12 +13,14 @@ import Privacidad from "./pages/Privacidad.tsx";
 import Cookies from "./pages/Cookies.tsx";
 import Auth from "./pages/Auth.tsx";
 import ALaCarta from "./pages/ALaCarta.tsx";
+import Audio from "./pages/Audio.tsx";
 import Charangas2026 from "./pages/Charangas2026.tsx";
 import Galeria from "./pages/Galeria.tsx";
 import GaleriaAlbum from "./pages/GaleriaAlbum.tsx";
 import AdminLayout from "./pages/admin/AdminLayout.tsx";
 import AdminDashboard from "./pages/admin/AdminDashboard.tsx";
 import AdminVideos from "./pages/admin/AdminVideos.tsx";
+import AdminAudios from "./pages/admin/AdminAudios.tsx";
 import AdminGaleriaPage from "./pages/admin/AdminGaleriaPage.tsx";
 import AdminHero from "./pages/admin/AdminHero.tsx";
 import AdminCategorias from "./pages/admin/AdminCategorias.tsx";
@@ -46,6 +48,7 @@ const App = () => (
           <Route path="/cookies" element={<Cookies />} />
           <Route path="/auth" element={<Auth />} />
           <Route path="/a-la-carta" element={<ALaCarta />} />
+          <Route path="/audio" element={<Audio />} />
           <Route path="/charangas-2026" element={<Charangas2026 />} />
           <Route path="/galeria" element={<Galeria />} />
           <Route path="/galeria/:id" element={<GaleriaAlbum />} />
@@ -53,6 +56,7 @@ const App = () => (
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<AdminDashboard />} />
             <Route path="videos" element={<AdminVideos />} />
+            <Route path="audio" element={<AdminAudios />} />
             <Route path="galeria" element={<AdminGaleriaPage />} />
             <Route path="destacados" element={<AdminHero />} />
             <Route path="categorias" element={<AdminCategorias />} />

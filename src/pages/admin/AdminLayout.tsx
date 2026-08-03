@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import {
   LayoutDashboard,
   Film,
+  AudioLines,
   Images,
   Sparkles,
   Tags,
@@ -24,6 +25,7 @@ import {
 const NAV_ITEMS = [
   { label: "Panel", to: "/admin", icon: LayoutDashboard, end: true },
   { label: "Vídeos", to: "/admin/videos", icon: Film },
+  { label: "Audio", to: "/admin/audio", icon: AudioLines },
   { label: "Galería", to: "/admin/galeria", icon: Images },
   { label: "Destacado", to: "/admin/destacados", icon: Sparkles },
   { label: "Categorías", to: "/admin/categorias", icon: Tags },

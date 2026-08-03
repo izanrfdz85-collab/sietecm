@@ -50,6 +50,54 @@ export type Database = {
         }
         Relationships: []
       }
+      audios: {
+        Row: {
+          artist: string | null
+          category: string | null
+          cover_path: string | null
+          created_at: string
+          description: string | null
+          duration_seconds: number | null
+          featured: boolean
+          id: string
+          media_kind: string
+          sort_order: number
+          storage_path: string | null
+          title: string
+          uploaded_by: string | null
+        }
+        Insert: {
+          artist?: string | null
+          category?: string | null
+          cover_path?: string | null
+          created_at?: string
+          description?: string | null
+          duration_seconds?: number | null
+          featured?: boolean
+          id?: string
+          media_kind?: string
+          sort_order?: number
+          storage_path?: string | null
+          title: string
+          uploaded_by?: string | null
+        }
+        Update: {
+          artist?: string | null
+          category?: string | null
+          cover_path?: string | null
+          created_at?: string
+          description?: string | null
+          duration_seconds?: number | null
+          featured?: boolean
+          id?: string
+          media_kind?: string
+          sort_order?: number
+          storage_path?: string | null
+          title?: string
+          uploaded_by?: string | null
+        }
+        Relationships: []
+      }
       categories: {
         Row: {
           created_at: string
