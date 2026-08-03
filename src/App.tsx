@@ -48,6 +48,7 @@ const App = () => (
           <Route path="/cookies" element={<Cookies />} />
           <Route path="/auth" element={<Auth />} />
           <Route path="/a-la-carta" element={<ALaCarta />} />
+          <Route path="/audio" element={<Audio />} />
           <Route path="/charangas-2026" element={<Charangas2026 />} />
           <Route path="/galeria" element={<Galeria />} />
           <Route path="/galeria/:id" element={<GaleriaAlbum />} />
