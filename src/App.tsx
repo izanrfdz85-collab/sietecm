@@ -13,6 +13,7 @@ import Privacidad from "./pages/Privacidad.tsx";
 import Cookies from "./pages/Cookies.tsx";
 import Auth from "./pages/Auth.tsx";
 import ALaCarta from "./pages/ALaCarta.tsx";
+import Audio from "./pages/Audio.tsx";
 import Charangas2026 from "./pages/Charangas2026.tsx";
 import Galeria from "./pages/Galeria.tsx";
 import GaleriaAlbum from "./pages/GaleriaAlbum.tsx";
