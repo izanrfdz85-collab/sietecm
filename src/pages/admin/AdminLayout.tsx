@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import {
   LayoutDashboard,
   Film,
+  AudioLines,
   Images,
   Sparkles,
   Tags,
