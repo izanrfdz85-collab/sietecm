@@ -20,6 +20,7 @@ import GaleriaAlbum from "./pages/GaleriaAlbum.tsx";
 import AdminLayout from "./pages/admin/AdminLayout.tsx";
 import AdminDashboard from "./pages/admin/AdminDashboard.tsx";
 import AdminVideos from "./pages/admin/AdminVideos.tsx";
+import AdminAudios from "./pages/admin/AdminAudios.tsx";
 import AdminGaleriaPage from "./pages/admin/AdminGaleriaPage.tsx";
 import AdminHero from "./pages/admin/AdminHero.tsx";
 import AdminCategorias from "./pages/admin/AdminCategorias.tsx";
