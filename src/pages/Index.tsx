@@ -4,6 +4,7 @@ import ProgramSchedule from "@/components/ProgramSchedule";
 import NewsSection from "@/components/NewsSection";
 import LiveSection from "@/components/LiveSection";
 import ALaCartaSection from "@/components/ALaCartaSection";
+import AudioSection from "@/components/AudioSection";
 import Footer from "@/components/Footer";
 
 const Index = () => {
