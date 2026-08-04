@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import defaultLogo from "@/assets/logo.png";
+import AccessibilityMenu from "@/components/AccessibilityMenu";
+
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { useSignedAsset } from "@/hooks/useSignedAsset";
 import { cn } from "@/lib/utils";
