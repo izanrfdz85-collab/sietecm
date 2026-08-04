@@ -154,31 +154,36 @@ const Navbar = () => {
                 {link.label}
               </a>
             ))}
+            <AccessibilityMenu />
           </div>
 
-          <button
-            className="flex h-11 w-11 items-center justify-center rounded-lg text-foreground transition-colors duration-200 hover:bg-foreground/8 lg:hidden"
-            onClick={() => setOpen((o) => !o)}
-            aria-expanded={open}
-            aria-label={open ? "Cerrar menú" : "Abrir menú"}
-          >
-            <span className="relative block h-6 w-6">
-              <Menu
-                size={24}
-                className={cn(
-                  "absolute inset-0 transition-all duration-300 ease-brand",
-                  open ? "rotate-90 scale-75 opacity-0" : "rotate-0 scale-100 opacity-100",
-                )}
-              />
-              <X
-                size={24}
-                className={cn(
-                  "absolute inset-0 transition-all duration-300 ease-brand",
-                  open ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-75 opacity-0",
-                )}
-              />
-            </span>
-          </button>
+          <div className="flex items-center gap-2 lg:hidden">
+            <AccessibilityMenu />
+            <button
+              className="flex h-11 w-11 items-center justify-center rounded-lg text-foreground transition-colors duration-200 hover:bg-foreground/8"
+              onClick={() => setOpen((o) => !o)}
+              aria-expanded={open}
+              aria-label={open ? "Cerrar menú" : "Abrir menú"}
+            >
+              <span className="relative block h-6 w-6">
+                <Menu
+                  size={24}
+                  className={cn(
+                    "absolute inset-0 transition-all duration-300 ease-brand",
+                    open ? "rotate-90 scale-75 opacity-0" : "rotate-0 scale-100 opacity-100",
+                  )}
+                />
+                <X
+                  size={24}
+                  className={cn(
+                    "absolute inset-0 transition-all duration-300 ease-brand",
+                    open ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-75 opacity-0",
+                  )}
+                />
+              </span>
+            </button>
+          </div>
+
         </nav>
       </header>
 
