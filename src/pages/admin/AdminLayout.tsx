@@ -14,6 +14,7 @@ import {
   Radio,
   Settings,
   Palette,
+  Paintbrush,
   Menu,
   X,
   ExternalLink,
@@ -33,6 +34,7 @@ const NAV_ITEMS = [
   { label: "Páginas", to: "/admin/paginas", icon: FileText },
   { label: "Ajustes", to: "/admin/ajustes", icon: Settings },
   { label: "Apariencia", to: "/admin/apariencia", icon: Palette },
+  { label: "Temas y colores", to: "/admin/temas", icon: Paintbrush },
 ];
 
 
