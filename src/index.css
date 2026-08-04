@@ -404,6 +404,60 @@
   .bg-gradient-brand-soft { background-image: var(--gradient-brand-soft); }
 }
 
+/* ---------------------------------------------------------------------------
+   Accesibilidad — preferencias del usuario (menú de accesibilidad)
+--------------------------------------------------------------------------- */
+:root { --a11y-font-scale: 1; }
+
+html { font-size: calc(100% * var(--a11y-font-scale)); }
+
+html[data-a11y-contrast="true"] {
+  --foreground: 0 0% 100%;
+  --muted-foreground: 0 0% 92%;
+  --border: 0 0% 70%;
+  --background: 200 60% 4%;
+  --card: 200 55% 7%;
+}
+
+html[data-a11y-contrast="true"] .media-scrim::after { background: none; }
+html[data-a11y-contrast="true"] .glass { backdrop-filter: none; background-color: hsl(var(--background-deep) / 0.96); }
+
+html[data-a11y-dyslexia="true"],
+html[data-a11y-dyslexia="true"] body,
+html[data-a11y-dyslexia="true"] h1,
+html[data-a11y-dyslexia="true"] h2,
+html[data-a11y-dyslexia="true"] h3,
+html[data-a11y-dyslexia="true"] h4,
+html[data-a11y-dyslexia="true"] .brand-title,
+html[data-a11y-dyslexia="true"] .label-museo {
+  font-family: Verdana, 'Mulish', system-ui, sans-serif !important;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+html[data-a11y-spacing="true"] body {
+  line-height: 2;
+  letter-spacing: 0.05em;
+  word-spacing: 0.16em;
+}
+
+html[data-a11y-underline="true"] a { text-decoration: underline; text-underline-offset: 3px; }
+
+html[data-a11y-cursor="true"], html[data-a11y-cursor="true"] * { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24'%3E%3Cpath d='M4 2l7 18 2-7 7-2z' fill='white' stroke='black' stroke-width='1'/%3E%3C/svg%3E") 4 4, auto; }
+
+html[data-a11y-no-images="true"] img,
+html[data-a11y-no-images="true"] .media-frame img { visibility: hidden; }
+
+html[data-a11y-reduce-motion="true"] *,
+html[data-a11y-reduce-motion="true"] *::before,
+html[data-a11y-reduce-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
 /* Respeta la preferencia de movimiento reducido del sistema */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -414,3 +468,4 @@
     scroll-behavior: auto !important;
   }
 }
+
