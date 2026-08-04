@@ -110,12 +110,13 @@ const Navbar = () => {
     <>
       <header
         className={cn(
-          "fixed top-0 left-0 right-0 z-50 transition-all duration-300 ease-brand",
+          "glass fixed top-0 left-0 right-0 z-50 transition-all duration-300 ease-brand",
           scrolled
-            ? "glass border-b border-[var(--glass-border)] shadow-float"
-            : "border-b border-transparent bg-gradient-to-b from-surface-deep/80 to-transparent",
+            ? "border-b border-[var(--glass-border)] shadow-float"
+            : "border-b border-transparent",
         )}
       >
+
         <nav
           className={cn(
             "shell flex items-center justify-between transition-all duration-300 ease-brand",
