@@ -1,13 +1,14 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import VideoPlayer from "@/components/VideoPlayer";
+import MusicPlayer from "@/components/audio/MusicPlayer";
 import { useAudios, type AudioItem } from "@/hooks/useAudios";
-import { formatDate, formatDuration } from "@/hooks/useVideos";
+import { formatDuration } from "@/hooks/useVideos";
 import { EmptyState, MediaSkeleton, Reveal, SectionHeading } from "@/components/StateBlocks";
 import { Button } from "@/components/ui/button";
-import { AudioLines, ChevronLeft, Music, Play, Video } from "lucide-react";
+import { AudioLines, ListMusic, Music, Play, Shuffle, Video } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export const AudioCover = ({ item, className = "" }: { item: AudioItem; className?: string }) => (
   <div className={`media-frame media-scrim aspect-square ${className}`}>
@@ -45,68 +46,59 @@ export const AudioCard = ({ item, onOpen }: { item: AudioItem; onOpen: (a: Audio
   </button>
 );
 
-const AudioDetail = ({ item, onBack }: { item: AudioItem; onBack: () => void }) => {
-  const audioRef = useRef<HTMLAudioElement>(null);
-
-  useEffect(() => {
-    audioRef.current?.load();
-  }, [item.id]);
-
-  return (
-    <section className="shell">
-      <button
-        onClick={onBack}
-        className="mb-6 inline-flex items-center gap-1 text-small text-muted-foreground transition-colors hover:text-primary"
-      >
-        <ChevronLeft size={18} /> Volver a Audio
-      </button>
-
-      {item.mediaKind === "video" ? (
-        <div className="aspect-video w-full overflow-hidden rounded-xl bg-black shadow-float">
-          <VideoPlayer src={item.url} autoPlay />
-        </div>
+/* Fila de pista estilo YouTube Music */
+const TrackRow = ({
+  item,
+  n,
+  active,
+  onPlay,
+}: {
+  item: AudioItem;
+  n: number;
+  active: boolean;
+  onPlay: () => void;
+}) => (
+  <button
+    onClick={onPlay}
+    className={cn(
+      "group flex w-full items-center gap-4 rounded-xl px-3 py-2.5 text-left transition-colors duration-200 hover:bg-foreground/8",
+      active && "bg-primary/12",
+    )}
+  >
+    <span className="w-6 shrink-0 text-center text-meta text-muted-foreground">
+      <span className="group-hover:hidden">{active ? <AudioLines size={14} className="mx-auto text-primary" /> : n}</span>
+      <Play size={14} className="mx-auto hidden fill-current group-hover:block" />
+    </span>
+    <span className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-background-deep">
+      {item.cover ? (
+        <img src={item.cover} alt="" loading="lazy" className="h-full w-full object-cover" />
       ) : (
-        <div className="surface flex flex-col gap-6 p-6 md:flex-row md:items-center">
-          <div className="w-full max-w-[280px] shrink-0">
-            <AudioCover item={item} className="!aspect-square" />
-          </div>
-          <div className="min-w-0 flex-1 space-y-4">
-            <div>
-              <h1 className="text-h2">{item.title}</h1>
-              {item.artist && <p className="text-muted-foreground">{item.artist}</p>}
-            </div>
-            <audio ref={audioRef} src={item.url ?? undefined} controls autoPlay className="w-full" />
-          </div>
-        </div>
+        <span className="flex h-full w-full items-center justify-center bg-gradient-brand/20">
+          <Music size={18} className="text-primary" />
+        </span>
       )}
-
-      {item.mediaKind === "video" && <h1 className="mt-6 text-h2">{item.title}</h1>}
-      <p className="mt-3 text-small text-muted-foreground">
-        {item.category ? `${item.category} · ` : ""}
-        {formatDate(item.createdAt)}
-      </p>
-      {item.description && (
-        <p className="mt-4 max-w-3xl whitespace-pre-line text-muted-foreground">{item.description}</p>
-      )}
-    </section>
-  );
-};
+    </span>
+    <span className="min-w-0 flex-1">
+      <span className={cn("block truncate font-museo text-small font-bold", active && "text-primary")}>
+        {item.title}
+      </span>
+      <span className="block truncate text-meta text-muted-foreground">
+        {item.artist || "CuencasTV"}
+        {item.category ? ` · ${item.category}` : ""}
+      </span>
+    </span>
+    <span className="shrink-0 text-meta text-muted-foreground tabular-nums">
+      {formatDuration(item.durationSeconds) || "--:--"}
+    </span>
+  </button>
+);
 
 const Audio = () => {
   const { audios, loading } = useAudios();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [selected, setSelected] = useState<AudioItem | null>(null);
   const [filter, setFilter] = useState("all");
-
-  useEffect(() => {
-    const id = searchParams.get("a");
-    if (!id) {
-      setSelected(null);
-      return;
-    }
-    const found = audios.find((a) => a.id === id);
-    if (found) setSelected(found);
-  }, [searchParams, audios]);
+  const [queue, setQueue] = useState<AudioItem[]>([]);
+  const [index, setIndex] = useState(0);
 
   const categories = useMemo(() => {
     const set = new Set<string>();
@@ -115,71 +107,170 @@ const Audio = () => {
   }, [audios]);
 
   const visible = filter === "all" ? audios : audios.filter((a) => a.category === filter);
+  const featured = useMemo(() => audios.filter((a) => a.featured).slice(0, 6), [audios]);
+  const hero = featured[0] ?? audios[0];
 
-  const open = (item: AudioItem) => {
-    setSelected(item);
-    setSearchParams({ a: item.id });
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  const playList = (list: AudioItem[], startIndex = 0) => {
+    if (list.length === 0) return;
+    setQueue(list);
+    setIndex(startIndex);
+    setSearchParams({ a: list[startIndex].id });
   };
 
-  const close = () => {
-    setSelected(null);
-    setSearchParams({});
+  const playOne = (item: AudioItem) => {
+    const list = visible.length > 0 ? visible : audios;
+    playList(list, Math.max(0, list.findIndex((a) => a.id === item.id)));
   };
+
+  /* Reproduce automáticamente el elemento indicado en la URL (?a=id) */
+  useEffect(() => {
+    const id = searchParams.get("a");
+    if (!id || queue.length > 0 || audios.length === 0) return;
+    const i = audios.findIndex((a) => a.id === id);
+    if (i >= 0) {
+      setQueue(audios);
+      setIndex(i);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [audios]);
+
+  const current = queue[index];
 
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
-      <main className="pt-28 pb-16">
-        {selected ? (
-          <AudioDetail item={selected} onBack={close} />
-        ) : (
-          <div className="shell">
-            <SectionHeading eyebrow="Remasterizaciones y actuaciones" title="AUDIO" />
+      <main className={cn("pt-28", queue.length > 0 ? "pb-40" : "pb-16")}>
+        <div className="shell">
+          <SectionHeading eyebrow="Remasterizaciones y actuaciones" title="AUDIO" />
 
-            {categories.length > 0 && (
-              <div className="mb-8 flex flex-wrap gap-2">
-                <Button variant={filter === "all" ? "default" : "outline"} size="sm" onClick={() => setFilter("all")}>
-                  Todo
+          {/* Cabecera destacada estilo YouTube Music */}
+          {!loading && hero && (
+            <Reveal>
+              <div className="surface relative mb-12 overflow-hidden p-6 md:p-8">
+                {hero.cover && (
+                  <img
+                    src={hero.cover}
+                    alt=""
+                    className="absolute inset-0 h-full w-full scale-110 object-cover opacity-20 blur-2xl"
+                  />
+                )}
+                <div className="relative flex flex-col gap-6 md:flex-row md:items-end">
+                  <div className="w-40 shrink-0 md:w-56">
+                    <AudioCover item={hero} className="rounded-xl shadow-float" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <span className="label-museo text-primary">Destacado</span>
+                    <h2 className="mt-2 text-h1">{hero.title}</h2>
+                    <p className="mt-2 text-muted-foreground">
+                      {hero.artist || "CuencasTV"}
+                      {hero.category ? ` · ${hero.category}` : ""}
+                    </p>
+                    {hero.description && (
+                      <p className="mt-3 line-clamp-2 max-w-2xl text-small text-muted-foreground">
+                        {hero.description}
+                      </p>
+                    )}
+                    <div className="mt-5 flex flex-wrap gap-3">
+                      <Button onClick={() => playOne(hero)}>
+                        <Play className="fill-current" /> Reproducir
+                      </Button>
+                      <Button variant="outline" onClick={() => playList([...visible].sort(() => Math.random() - 0.5))}>
+                        <Shuffle /> Aleatorio
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </Reveal>
+          )}
+
+          {/* Filtros por categoría */}
+          {categories.length > 0 && (
+            <div className="mb-8 flex flex-wrap gap-2">
+              <Button variant={filter === "all" ? "default" : "outline"} size="sm" onClick={() => setFilter("all")}>
+                Todo
+              </Button>
+              {categories.map((c) => (
+                <Button
+                  key={c}
+                  variant={filter === c ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setFilter(c)}
+                >
+                  {c}
                 </Button>
-                {categories.map((c) => (
-                  <Button
-                    key={c}
-                    variant={filter === c ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setFilter(c)}
-                  >
-                    {c}
-                  </Button>
-                ))}
-              </div>
-            )}
+              ))}
+            </div>
+          )}
 
-            {loading ? (
-              <div className="grid grid-cols-2 gap-6 lg:grid-cols-4">
-                {Array.from({ length: 8 }).map((_, i) => (
-                  <MediaSkeleton key={i} />
-                ))}
-              </div>
-            ) : visible.length === 0 ? (
-              <EmptyState
-                icon={Music}
-                title="Todavía no hay audios"
-                description="Pronto publicaremos remasterizaciones de actuaciones y galas."
-              />
-            ) : (
-              <div className="grid grid-cols-2 gap-6 lg:grid-cols-4">
-                {visible.map((item, i) => (
-                  <Reveal key={item.id} delay={i * 60}>
-                    <AudioCard item={item} onOpen={open} />
-                  </Reveal>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
+          {loading ? (
+            <div className="grid grid-cols-2 gap-6 lg:grid-cols-4">
+              {Array.from({ length: 8 }).map((_, i) => (
+                <MediaSkeleton key={i} />
+              ))}
+            </div>
+          ) : visible.length === 0 ? (
+            <EmptyState
+              icon={Music}
+              title="Todavía no hay audios"
+              description="Pronto publicaremos remasterizaciones de actuaciones y galas."
+            />
+          ) : (
+            <>
+              {featured.length > 1 && (
+                <section className="mb-12">
+                  <h2 className="text-h3 mb-4">Novedades destacadas</h2>
+                  <div className="grid grid-cols-2 gap-6 lg:grid-cols-4">
+                    {featured.map((item, i) => (
+                      <Reveal key={item.id} delay={i * 60}>
+                        <AudioCard item={item} onOpen={playOne} />
+                      </Reveal>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              <section>
+                <div className="mb-4 flex items-center justify-between gap-4">
+                  <h2 className="text-h3 flex items-center gap-2">
+                    <ListMusic size={20} className="text-primary" /> Todas las pistas
+                  </h2>
+                  <Button variant="ghost" size="sm" onClick={() => playList(visible)}>
+                    <Play className="fill-current" /> Reproducir todo
+                  </Button>
+                </div>
+                <div className="surface divide-y divide-border/50 p-2">
+                  {visible.map((item, i) => (
+                    <TrackRow
+                      key={item.id}
+                      item={item}
+                      n={i + 1}
+                      active={current?.id === item.id}
+                      onPlay={() => playList(visible, i)}
+                    />
+                  ))}
+                </div>
+              </section>
+            </>
+          )}
+        </div>
       </main>
       <Footer />
+
+      {queue.length > 0 && (
+        <MusicPlayer
+          queue={queue}
+          index={index}
+          onIndexChange={(i) => {
+            setIndex(i);
+            setSearchParams({ a: queue[i].id });
+          }}
+          onClose={() => {
+            setQueue([]);
+            setSearchParams({});
+          }}
+        />
+      )}
     </div>
   );
 };
