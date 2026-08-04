@@ -28,6 +28,8 @@ import AdminDirecto from "./pages/admin/AdminDirecto.tsx";
 import AdminAjustes from "./pages/admin/AdminAjustes.tsx";
 import AdminPaginas from "./pages/admin/AdminPaginas.tsx";
 import AdminApariencia from "./pages/admin/AdminApariencia.tsx";
+import AdminTemas from "./pages/admin/AdminTemas.tsx";
+import ThemeProvider from "./components/ThemeProvider.tsx";
 
 
 const queryClient = new QueryClient();
@@ -36,6 +38,7 @@ const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Sonner />
+      <ThemeProvider />
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Index />} />
@@ -65,6 +68,7 @@ const App = () => (
             <Route path="paginas" element={<AdminPaginas />} />
 
             <Route path="apariencia" element={<AdminApariencia />} />
+            <Route path="temas" element={<AdminTemas />} />
           </Route>
 
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

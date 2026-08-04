@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import defaultLogo from "@/assets/logo.png";
+import AccessibilityMenu from "@/components/AccessibilityMenu";
+
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { useSignedAsset } from "@/hooks/useSignedAsset";
 import { cn } from "@/lib/utils";
@@ -110,12 +112,13 @@ const Navbar = () => {
     <>
       <header
         className={cn(
-          "fixed top-0 left-0 right-0 z-50 transition-all duration-300 ease-brand",
+          "glass fixed top-0 left-0 right-0 z-50 transition-all duration-300 ease-brand",
           scrolled
-            ? "glass border-b border-[var(--glass-border)] shadow-float"
-            : "border-b border-transparent bg-gradient-to-b from-surface-deep/80 to-transparent",
+            ? "border-b border-[var(--glass-border)] shadow-float"
+            : "border-b border-transparent",
         )}
       >
+
         <nav
           className={cn(
             "shell flex items-center justify-between transition-all duration-300 ease-brand",
@@ -153,31 +156,36 @@ const Navbar = () => {
                 {link.label}
               </a>
             ))}
+            <AccessibilityMenu />
           </div>
 
-          <button
-            className="flex h-11 w-11 items-center justify-center rounded-lg text-foreground transition-colors duration-200 hover:bg-foreground/8 lg:hidden"
-            onClick={() => setOpen((o) => !o)}
-            aria-expanded={open}
-            aria-label={open ? "Cerrar menú" : "Abrir menú"}
-          >
-            <span className="relative block h-6 w-6">
-              <Menu
-                size={24}
-                className={cn(
-                  "absolute inset-0 transition-all duration-300 ease-brand",
-                  open ? "rotate-90 scale-75 opacity-0" : "rotate-0 scale-100 opacity-100",
-                )}
-              />
-              <X
-                size={24}
-                className={cn(
-                  "absolute inset-0 transition-all duration-300 ease-brand",
-                  open ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-75 opacity-0",
-                )}
-              />
-            </span>
-          </button>
+          <div className="flex items-center gap-2 lg:hidden">
+            <AccessibilityMenu />
+            <button
+              className="flex h-11 w-11 items-center justify-center rounded-lg text-foreground transition-colors duration-200 hover:bg-foreground/8"
+              onClick={() => setOpen((o) => !o)}
+              aria-expanded={open}
+              aria-label={open ? "Cerrar menú" : "Abrir menú"}
+            >
+              <span className="relative block h-6 w-6">
+                <Menu
+                  size={24}
+                  className={cn(
+                    "absolute inset-0 transition-all duration-300 ease-brand",
+                    open ? "rotate-90 scale-75 opacity-0" : "rotate-0 scale-100 opacity-100",
+                  )}
+                />
+                <X
+                  size={24}
+                  className={cn(
+                    "absolute inset-0 transition-all duration-300 ease-brand",
+                    open ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-75 opacity-0",
+                  )}
+                />
+              </span>
+            </button>
+          </div>
+
         </nav>
       </header>
 

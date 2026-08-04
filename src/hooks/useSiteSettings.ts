@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { DEFAULT_THEME, type ThemeSettings } from "@/lib/theme";
+
 
 export interface GeneralSettings {
   siteName: string;
@@ -69,6 +71,7 @@ export interface SiteSettings {
   live: LiveSettings;
   legal: LegalSettings;
   appearance: AppearanceSettings;
+  theme: ThemeSettings;
   pages: PagesSettings;
 }
 
@@ -159,6 +162,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     notFoundImagePath: null,
   },
   pages: DEFAULT_PAGES,
+  theme: DEFAULT_THEME,
 };
 
 
@@ -185,6 +189,7 @@ export const useSiteSettings = () => {
         live: merge(DEFAULT_SETTINGS.live, map.get("live")),
         legal: merge(DEFAULT_SETTINGS.legal, map.get("legal")),
         appearance: merge(DEFAULT_SETTINGS.appearance, map.get("appearance")),
+        theme: merge(DEFAULT_THEME, map.get("theme")),
         pages: (() => {
           const incoming = (map.get("pages") ?? {}) as Partial<PagesSettings>;
           const keys = Object.keys(DEFAULT_PAGES) as (keyof PagesSettings)[];
