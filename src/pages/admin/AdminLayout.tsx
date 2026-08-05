@@ -21,6 +21,8 @@ import {
   LogOut,
   ShieldAlert,
   FileText,
+  Newspaper,
+  BarChart3,
 } from "lucide-react";
 
 const NAV_ITEMS = [
@@ -31,6 +33,8 @@ const NAV_ITEMS = [
   { label: "Destacado", to: "/admin/destacados", icon: Sparkles },
   { label: "Categorías", to: "/admin/categorias", icon: Tags },
   { label: "En Directo", to: "/admin/directo", icon: Radio },
+  { label: "Noticias", to: "/admin/noticias", icon: Newspaper },
+  { label: "Analítica", to: "/admin/analitica", icon: BarChart3 },
   { label: "Páginas", to: "/admin/paginas", icon: FileText },
   { label: "Ajustes", to: "/admin/ajustes", icon: Settings },
   { label: "Apariencia", to: "/admin/apariencia", icon: Palette },

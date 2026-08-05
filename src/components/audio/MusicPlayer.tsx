@@ -276,7 +276,7 @@ const MusicPlayer = ({ queue, index, onIndexChange, onClose }: MusicPlayerProps)
       </div>
 
       {/* Barra inferior persistente */}
-      <div className="glass glass-strong fixed bottom-0 left-0 right-0 z-50 border-t border-[var(--glass-border)]">
+      <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-[var(--glass-border)] bg-[hsl(var(--background)/0.72)] shadow-[0_-8px_32px_hsl(var(--background-deep)/0.6)] backdrop-blur-2xl backdrop-saturate-150 supports-[not(backdrop-filter:blur(0))]:bg-background">
         {/* Progreso fino en la parte superior de la barra */}
         <div className="absolute left-0 right-0 top-0 h-[3px] bg-foreground/10">
           <div

@@ -15,7 +15,7 @@ const navLinks = [
   { label: "Audio", href: "/audio" },
   { label: "Galería", href: "/galeria" },
   { label: "Programación", href: "/#programacion" },
-  { label: "Noticias", href: "/#noticias" },
+  { label: "Noticias", href: "/noticias" },
 ];
 
 const SECTION_IDS = ["envivo", "alacarta", "programacion", "noticias"];

@@ -17,6 +17,8 @@ import Audio from "./pages/Audio.tsx";
 import Charangas2026 from "./pages/Charangas2026.tsx";
 import Galeria from "./pages/Galeria.tsx";
 import GaleriaAlbum from "./pages/GaleriaAlbum.tsx";
+import Noticias from "./pages/Noticias.tsx";
+import NoticiaDetalle from "./pages/NoticiaDetalle.tsx";
 import AdminLayout from "./pages/admin/AdminLayout.tsx";
 import AdminDashboard from "./pages/admin/AdminDashboard.tsx";
 import AdminVideos from "./pages/admin/AdminVideos.tsx";
@@ -29,6 +31,8 @@ import AdminAjustes from "./pages/admin/AdminAjustes.tsx";
 import AdminPaginas from "./pages/admin/AdminPaginas.tsx";
 import AdminApariencia from "./pages/admin/AdminApariencia.tsx";
 import AdminTemas from "./pages/admin/AdminTemas.tsx";
+import AdminNoticias from "./pages/admin/AdminNoticias.tsx";
+import AdminAnalitica from "./pages/admin/AdminAnalitica.tsx";
 import ThemeProvider from "./components/ThemeProvider.tsx";
 
 
@@ -55,6 +59,8 @@ const App = () => (
           <Route path="/charangas-2026" element={<Charangas2026 />} />
           <Route path="/galeria" element={<Galeria />} />
           <Route path="/galeria/:id" element={<GaleriaAlbum />} />
+          <Route path="/noticias" element={<Noticias />} />
+          <Route path="/noticias/:slug" element={<NoticiaDetalle />} />
 
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<AdminDashboard />} />
@@ -66,6 +72,8 @@ const App = () => (
             <Route path="directo" element={<AdminDirecto />} />
             <Route path="ajustes" element={<AdminAjustes />} />
             <Route path="paginas" element={<AdminPaginas />} />
+            <Route path="noticias" element={<AdminNoticias />} />
+            <Route path="analitica" element={<AdminAnalitica />} />
 
             <Route path="apariencia" element={<AdminApariencia />} />
             <Route path="temas" element={<AdminTemas />} />
