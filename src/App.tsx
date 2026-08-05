@@ -59,6 +59,8 @@ const App = () => (
           <Route path="/charangas-2026" element={<Charangas2026 />} />
           <Route path="/galeria" element={<Galeria />} />
           <Route path="/galeria/:id" element={<GaleriaAlbum />} />
+          <Route path="/noticias" element={<Noticias />} />
+          <Route path="/noticias/:slug" element={<NoticiaDetalle />} />
 
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<AdminDashboard />} />
