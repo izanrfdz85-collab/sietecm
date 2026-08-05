@@ -72,6 +72,8 @@ const App = () => (
             <Route path="directo" element={<AdminDirecto />} />
             <Route path="ajustes" element={<AdminAjustes />} />
             <Route path="paginas" element={<AdminPaginas />} />
+            <Route path="noticias" element={<AdminNoticias />} />
+            <Route path="analitica" element={<AdminAnalitica />} />
 
             <Route path="apariencia" element={<AdminApariencia />} />
             <Route path="temas" element={<AdminTemas />} />
