@@ -17,6 +17,8 @@ import Audio from "./pages/Audio.tsx";
 import Charangas2026 from "./pages/Charangas2026.tsx";
 import Galeria from "./pages/Galeria.tsx";
 import GaleriaAlbum from "./pages/GaleriaAlbum.tsx";
+import Noticias from "./pages/Noticias.tsx";
+import NoticiaDetalle from "./pages/NoticiaDetalle.tsx";
 import AdminLayout from "./pages/admin/AdminLayout.tsx";
 import AdminDashboard from "./pages/admin/AdminDashboard.tsx";
 import AdminVideos from "./pages/admin/AdminVideos.tsx";
