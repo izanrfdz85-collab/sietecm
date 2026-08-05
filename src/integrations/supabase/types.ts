@@ -25,6 +25,7 @@ export type Database = {
           sort_order: number
           title: string
           updated_at: string
+          views: number
         }
         Insert: {
           cover_path?: string | null
@@ -36,6 +37,7 @@ export type Database = {
           sort_order?: number
           title: string
           updated_at?: string
+          views?: number
         }
         Update: {
           cover_path?: string | null
@@ -47,6 +49,7 @@ export type Database = {
           sort_order?: number
           title?: string
           updated_at?: string
+          views?: number
         }
         Relationships: []
       }
@@ -220,6 +223,81 @@ export type Database = {
         }
         Relationships: []
       }
+      news: {
+        Row: {
+          body: string
+          category: string | null
+          cover_path: string | null
+          created_at: string
+          created_by: string | null
+          excerpt: string | null
+          id: string
+          published_at: string
+          slug: string
+          status: string
+          title: string
+          updated_at: string
+          views: number
+        }
+        Insert: {
+          body?: string
+          category?: string | null
+          cover_path?: string | null
+          created_at?: string
+          created_by?: string | null
+          excerpt?: string | null
+          id?: string
+          published_at?: string
+          slug: string
+          status?: string
+          title: string
+          updated_at?: string
+          views?: number
+        }
+        Update: {
+          body?: string
+          category?: string | null
+          cover_path?: string | null
+          created_at?: string
+          created_by?: string | null
+          excerpt?: string | null
+          id?: string
+          published_at?: string
+          slug?: string
+          status?: string
+          title?: string
+          updated_at?: string
+          views?: number
+        }
+        Relationships: []
+      }
+      page_views: {
+        Row: {
+          content_id: string | null
+          content_type: string | null
+          created_at: string
+          id: string
+          path: string
+          source: string
+        }
+        Insert: {
+          content_id?: string | null
+          content_type?: string | null
+          created_at?: string
+          id?: string
+          path: string
+          source?: string
+        }
+        Update: {
+          content_id?: string | null
+          content_type?: string | null
+          created_at?: string
+          id?: string
+          path?: string
+          source?: string
+        }
+        Relationships: []
+      }
       site_settings: {
         Row: {
           created_at: string
@@ -275,6 +353,7 @@ export type Database = {
           title: string
           updated_at: string
           uploaded_by: string | null
+          views: number
           youtube_id: string | null
         }
         Insert: {
@@ -289,6 +368,7 @@ export type Database = {
           title: string
           updated_at?: string
           uploaded_by?: string | null
+          views?: number
           youtube_id?: string | null
         }
         Update: {
@@ -303,6 +383,7 @@ export type Database = {
           title?: string
           updated_at?: string
           uploaded_by?: string | null
+          views?: number
           youtube_id?: string | null
         }
         Relationships: []
@@ -319,6 +400,9 @@ export type Database = {
         }
         Returns: boolean
       }
+      increment_album_views: { Args: { _id: string }; Returns: undefined }
+      increment_news_views: { Args: { _id: string }; Returns: undefined }
+      increment_video_views: { Args: { _id: string }; Returns: undefined }
     }
     Enums: {
       app_role: "admin" | "user"
