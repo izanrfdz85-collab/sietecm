@@ -21,6 +21,8 @@ import {
   LogOut,
   ShieldAlert,
   FileText,
+  Newspaper,
+  BarChart3,
 } from "lucide-react";
 
 const NAV_ITEMS = [
