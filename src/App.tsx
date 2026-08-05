@@ -31,6 +31,8 @@ import AdminAjustes from "./pages/admin/AdminAjustes.tsx";
 import AdminPaginas from "./pages/admin/AdminPaginas.tsx";
 import AdminApariencia from "./pages/admin/AdminApariencia.tsx";
 import AdminTemas from "./pages/admin/AdminTemas.tsx";
+import AdminNoticias from "./pages/admin/AdminNoticias.tsx";
+import AdminAnalitica from "./pages/admin/AdminAnalitica.tsx";
 import ThemeProvider from "./components/ThemeProvider.tsx";
 
 
