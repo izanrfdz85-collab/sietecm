@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import VideoPlayer from "@/components/VideoPlayer";
+import { trackContentView } from "@/lib/analytics";
 import { useVideos, formatDuration, formatDate, type Video } from "@/hooks/useVideos";
 import { Play, ChevronLeft, ChevronRight, Info } from "lucide-react";
 
@@ -203,6 +204,10 @@ const ALaCarta = () => {
       if (found) setSelected(found);
     }
   }, [searchParams, videos]);
+
+  useEffect(() => {
+    if (selected) trackContentView("video", selected.id, "/a-la-carta");
+  }, [selected?.id]);
 
   const recent = useMemo(
     () =>

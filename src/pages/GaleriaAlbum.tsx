@@ -7,11 +7,17 @@ import { ArrowLeft, X, ChevronLeft, ChevronRight, Download, Images } from "lucid
 import { Button } from "@/components/ui/button";
 import { EmptyState, ErrorState, Reveal } from "@/components/StateBlocks";
 
+import { trackContentView } from "@/lib/analytics";
+
 const GaleriaAlbum = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { album, images, loading, reload } = useAlbum(id);
   const [current, setCurrent] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (album?.id) trackContentView("album", album.id, `/galeria/${album.id}`);
+  }, [album?.id]);
 
   const close = useCallback(() => setCurrent(null), []);
   const prev = useCallback(
