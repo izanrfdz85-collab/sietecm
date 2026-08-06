@@ -67,9 +67,16 @@ const ALaCartaSection = () => {
                         <Play size={22} className="ml-0.5 fill-current" />
                       </span>
                     </div>
-                    {video.category && (
-                      <span className="badge-cat absolute left-3 top-3 z-10">{video.category}</span>
+                    {isVideoExpired(video) ? (
+                      <span className="badge-cat absolute left-3 top-3 z-10 bg-destructive/90 text-white">
+                        Caducado
+                      </span>
+                    ) : (
+                      video.category && (
+                        <span className="badge-cat absolute left-3 top-3 z-10">{video.category}</span>
+                      )
                     )}
+
                     {formatDuration(video.durationSeconds) && (
                       <span className="absolute bottom-3 right-3 z-10 rounded-md bg-surface-deep/85 px-1.5 py-0.5 text-meta font-museo">
                         {formatDuration(video.durationSeconds)}
