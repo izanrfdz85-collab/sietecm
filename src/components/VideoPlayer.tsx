@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
+  CaptionButton,
+  Captions,
   Controls,
   FullscreenButton,
   MediaPlayer,
@@ -8,18 +10,21 @@ import {
   PlayButton,
   Poster,
   TimeSlider,
+  Track,
   VolumeSlider,
   useMediaRemote,
   useMediaState,
 } from "@vidstack/react";
 import "@vidstack/react/player/styles/base.css";
 import {
+  Check,
   Loader2,
   Maximize,
   Minimize,
   Pause,
   Play,
-  SlidersHorizontal,
+  Settings,
+  Subtitles,
   Volume1,
   Volume2,
   VolumeX,
@@ -33,6 +38,8 @@ interface VideoPlayerProps {
   autoPlay?: boolean;
   title?: string;
   className?: string;
+  /** URL de una pista .vtt de subtítulos en español (opcional). */
+  subtitlesUrl?: string | null;
 }
 
 /* ------------------------------------------------------------------ */
@@ -114,60 +121,184 @@ const VolumeControls = () => {
   );
 };
 
-const QualityMenu = () => {
+/* -------------------- Barra de progreso visible -------------------- */
+
+const ProgressBar = () => (
+  <TimeSlider.Root
+    className="group/time relative flex h-6 w-full touch-none select-none items-center outline-none"
+    aria-label="Progreso del vídeo"
+  >
+    {/* Raíl siempre visible */}
+    <TimeSlider.Track className="relative h-[5px] w-full overflow-hidden rounded-full bg-white/25 transition-[height] duration-150 group-hover/time:h-[7px]">
+      {/* Buffer cargado */}
+      <TimeSlider.Progress className="absolute h-full rounded-full bg-white/40" />
+      {/* Progreso actual con degradado de marca */}
+      <TimeSlider.TrackFill className="absolute h-full rounded-full bg-gradient-brand" />
+    </TimeSlider.Track>
+    {/* Marcador siempre visible */}
+    <TimeSlider.Thumb className="absolute h-3.5 w-3.5 -translate-x-1/2 rounded-full border-2 border-white bg-primary shadow-glow transition-transform duration-150 group-hover/time:scale-125" />
+    {/* Tooltip de tiempo anclado sobre la barra */}
+    <TimeSlider.Preview
+      className="pointer-events-none flex flex-col items-center opacity-0 transition-opacity data-[visible]:opacity-100"
+      offset={12}
+    >
+      <TimeSlider.Value className="rounded-md border border-[hsl(0_0%_100%/0.14)] bg-[hsl(var(--background)/0.85)] px-1.5 py-0.5 font-museo text-[0.75rem] tabular-nums text-white backdrop-blur-md" />
+    </TimeSlider.Preview>
+  </TimeSlider.Root>
+);
+
+/* ------------------------ Menú de ajustes ------------------------- */
+
+const SPEEDS: { label: string; value: number }[] = [
+  { label: "0.5x", value: 0.5 },
+  { label: "0.75x", value: 0.75 },
+  { label: "Normal", value: 1 },
+  { label: "1.25x", value: 1.25 },
+  { label: "1.5x", value: 1.5 },
+  { label: "2x", value: 2 },
+];
+
+const MenuRow = ({
+  active,
+  children,
+  onSelect,
+}: {
+  active: boolean;
+  children: React.ReactNode;
+  onSelect: () => void;
+}) => (
+  <button
+    type="button"
+    role="menuitemradio"
+    aria-checked={active}
+    onClick={onSelect}
+    className={cn(
+      "flex w-full items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-left font-museo text-[0.8125rem] text-white/85 outline-none transition-colors hover:bg-white/10 focus-visible:bg-white/10",
+      active && "text-primary",
+    )}
+  >
+    {children}
+    {active && <Check size={14} />}
+  </button>
+);
+
+const SettingsMenu = () => {
   const qualities = useMediaState("qualities");
   const quality = useMediaState("quality");
   const autoQuality = useMediaState("autoQuality");
+  const rate = useMediaState("playbackRate");
   const remote = useMediaRemote();
   const [open, setOpen] = useState(false);
+  const wrapper = useRef<HTMLDivElement>(null);
 
-  if (!qualities || qualities.length < 2) return null;
+  const hasQualities = !!qualities && qualities.length > 1;
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (!wrapper.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        setOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", onPointerDown, true);
+    document.addEventListener("keydown", onKeyDown, true);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown, true);
+      document.removeEventListener("keydown", onKeyDown, true);
+    };
+  }, [open]);
 
   return (
-    <div className="relative">
+    <div className="relative" ref={wrapper}>
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        aria-label="Calidad de vídeo"
-        className="flex h-9 items-center gap-1.5 rounded-full px-2.5 font-museo text-[0.75rem] font-bold uppercase tracking-wide text-white outline-none transition-colors duration-200 hover:bg-white/12 focus-visible:ring-2 focus-visible:ring-primary"
+        aria-label="Ajustes"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        className="flex h-9 w-9 items-center justify-center rounded-full text-white outline-none transition-colors duration-200 hover:bg-white/12 focus-visible:ring-2 focus-visible:ring-primary"
       >
-        <SlidersHorizontal size={15} />
-        {autoQuality || !quality ? "Auto" : `${quality.height}p`}
+        <Settings size={18} className={cn("transition-transform duration-200", open && "rotate-45")} />
       </button>
       {open && (
-        <div className="absolute bottom-11 right-0 z-30 min-w-[7rem] overflow-hidden rounded-xl border border-[hsl(0_0%_100%/0.14)] bg-[hsl(var(--background)/0.7)] p-1 backdrop-blur-xl">
-          <button
-            type="button"
-            onClick={() => {
-              remote.changeQuality(-1);
-              setOpen(false);
-            }}
-            className={cn(
-              "block w-full rounded-lg px-3 py-1.5 text-left font-museo text-[0.8125rem] text-white/85 hover:bg-white/10",
-              autoQuality && "text-primary",
-            )}
-          >
-            Auto
-          </button>
-          {qualities.map((q, index) => (
-            <button
-              key={`${q.height}-${index}`}
-              type="button"
-              onClick={() => {
-                remote.changeQuality(index);
+        <div
+          role="menu"
+          className="absolute bottom-11 right-0 z-30 min-w-[10rem] overflow-hidden rounded-xl border border-[hsl(0_0%_100%/0.14)] bg-[hsl(var(--background)/0.72)] p-1 shadow-lg backdrop-blur-xl"
+        >
+          <p className="px-3 pb-1 pt-1.5 font-museo text-[0.6875rem] font-bold uppercase tracking-wide text-white/45">
+            Velocidad
+          </p>
+          {SPEEDS.map((speed) => (
+            <MenuRow
+              key={speed.value}
+              active={rate === speed.value}
+              onSelect={() => {
+                remote.changePlaybackRate(speed.value);
                 setOpen(false);
               }}
-              className={cn(
-                "block w-full rounded-lg px-3 py-1.5 text-left font-museo text-[0.8125rem] text-white/85 hover:bg-white/10",
-                !autoQuality && quality?.height === q.height && "text-primary",
-              )}
             >
-              {q.height}p
-            </button>
+              {speed.label}
+            </MenuRow>
           ))}
+
+          {hasQualities && (
+            <>
+              <p className="mt-1 border-t border-white/10 px-3 pb-1 pt-2 font-museo text-[0.6875rem] font-bold uppercase tracking-wide text-white/45">
+                Calidad
+              </p>
+              <MenuRow
+                active={autoQuality}
+                onSelect={() => {
+                  remote.changeQuality(-1);
+                  setOpen(false);
+                }}
+              >
+                Auto
+              </MenuRow>
+              {qualities!.map((q, index) => (
+                <MenuRow
+                  key={`${q.height}-${index}`}
+                  active={!autoQuality && quality?.height === q.height}
+                  onSelect={() => {
+                    remote.changeQuality(index);
+                    setOpen(false);
+                  }}
+                >
+                  {q.height}p
+                </MenuRow>
+              ))}
+            </>
+          )}
         </div>
       )}
     </div>
+  );
+};
+
+/* --------------------------- Subtítulos --------------------------- */
+
+const CaptionsToggle = () => {
+  const track = useMediaState("textTrack");
+  const tracks = useMediaState("textTracks");
+
+  // Sin pistas disponibles no mostramos el botón (evita un control roto).
+  if (!tracks || tracks.length === 0) return null;
+
+  return (
+    <CaptionButton
+      className={cn(
+        "flex h-9 items-center gap-1.5 rounded-full px-2.5 font-museo text-[0.75rem] font-bold uppercase tracking-wide text-white outline-none transition-colors duration-200 hover:bg-white/12 focus-visible:ring-2 focus-visible:ring-primary",
+        track && "text-primary",
+      )}
+      aria-label="Subtítulos"
+    >
+      <Subtitles size={15} />
+      CC
+    </CaptionButton>
   );
 };
 
@@ -200,7 +331,15 @@ const BigPlayOverlay = () => {
 /* Reproductor                                                        */
 /* ------------------------------------------------------------------ */
 
-const VideoPlayer = ({ src, youtubeId, poster, autoPlay, title, className }: VideoPlayerProps) => {
+const VideoPlayer = ({
+  src,
+  youtubeId,
+  poster,
+  autoPlay,
+  title,
+  className,
+  subtitlesUrl,
+}: VideoPlayerProps) => {
   // Lazy load del embed de YouTube: no se monta hasta que el usuario lo pide.
   const ytPoster = poster ?? (youtubeId ? `https://i.ytimg.com/vi/${youtubeId}/maxresdefault.jpg` : undefined);
   const [ytActive, setYtActive] = useState(!!autoPlay);
@@ -243,6 +382,7 @@ const VideoPlayer = ({ src, youtubeId, poster, autoPlay, title, className }: Vid
       keyShortcuts={{
         togglePaused: "k Space",
         toggleMuted: "m",
+        toggleCaptions: "c",
         toggleFullscreen: "f",
         seekBackward: "ArrowLeft j",
         seekForward: "ArrowRight l",
@@ -252,30 +392,27 @@ const VideoPlayer = ({ src, youtubeId, poster, autoPlay, title, className }: Vid
     >
       <MediaProvider>
         {poster && <Poster className="absolute inset-0 h-full w-full object-cover" src={poster} alt={title ?? ""} />}
+        {!youtubeId && subtitlesUrl && (
+          <Track src={subtitlesUrl} kind="subtitles" label="Español" language="es-ES" default={false} />
+        )}
       </MediaProvider>
+
+      <Captions className="absolute inset-0 bottom-24 z-10 select-none font-museo" />
 
       <BufferingOverlay />
       <BigPlayOverlay />
 
       <Controls.Root className="absolute inset-0 z-20 flex h-full w-full flex-col justify-end opacity-0 transition-opacity duration-200 ease-brand data-[visible]:opacity-100">
-        <Controls.Group className="pointer-events-auto m-2 flex flex-col gap-1 rounded-2xl border border-[hsl(0_0%_100%/0.14)] bg-[hsl(var(--background)/0.55)] px-3 py-2 shadow-lg backdrop-blur-xl">
-          <TimeSlider.Root className="group/time relative flex h-5 w-full items-center outline-none">
-            <TimeSlider.Track className="relative h-1 w-full overflow-hidden rounded-full bg-white/22 transition-[height] duration-150 group-hover/time:h-1.5">
-              <TimeSlider.Progress className="absolute h-full rounded-full bg-white/25" />
-              <TimeSlider.TrackFill className="absolute h-full rounded-full bg-gradient-brand" />
-            </TimeSlider.Track>
-            <TimeSlider.Thumb className="absolute h-3.5 w-3.5 -translate-x-1/2 rounded-full bg-primary opacity-0 shadow-glow transition-opacity duration-150 group-hover/time:opacity-100" />
-            <TimeSlider.Preview className="pointer-events-none flex flex-col items-center opacity-0 transition-opacity data-[visible]:opacity-100">
-              <TimeSlider.Value className="rounded-md border border-[hsl(0_0%_100%/0.14)] bg-[hsl(var(--background)/0.8)] px-1.5 py-0.5 font-museo text-[0.75rem] tabular-nums text-white backdrop-blur-md" />
-            </TimeSlider.Preview>
-          </TimeSlider.Root>
+        <Controls.Group className="pointer-events-auto m-2 flex flex-col gap-1.5 rounded-2xl border border-[hsl(0_0%_100%/0.14)] bg-[hsl(var(--background)/0.55)] px-3 py-2.5 shadow-lg backdrop-blur-xl">
+          <ProgressBar />
 
           <div className="flex items-center gap-1">
             <PlayToggle />
             <VolumeControls />
             <ClockDisplay />
             <div className="ml-auto flex items-center gap-1">
-              <QualityMenu />
+              <CaptionsToggle />
+              <SettingsMenu />
               <FullscreenToggle />
             </div>
           </div>
