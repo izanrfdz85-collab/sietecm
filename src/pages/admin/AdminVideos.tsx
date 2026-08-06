@@ -17,6 +17,12 @@ import {
 } from "@/components/ui/select";
 import { EmptyState } from "@/components/StateBlocks";
 import {
+  AvailabilityDialog,
+  AvailabilityFields,
+  type AvailabilityValue,
+} from "./AdminVideoAvailability";
+import { daysUntilExpiry, isVideoExpired } from "@/hooks/useVideos";
+import {
   Trash2,
   Upload,
   GripVertical,
@@ -27,6 +33,8 @@ import {
   FileVideo,
   AlertTriangle,
   Save,
+  CalendarOff,
+  CalendarClock,
 } from "lucide-react";
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
@@ -98,7 +106,16 @@ interface VideoRow {
   featured: boolean;
   sort_order: number;
   created_at: string;
+  available_until: string | null;
+  expired_message: string | null;
+  expired_visibility: string;
 }
+
+const EMPTY_AVAILABILITY: AvailabilityValue = {
+  availableUntil: null,
+  expiredMessage: "",
+  expiredVisibility: "hidden",
+};
 
 function parseYoutubeId(input: string): string | null {
   const s = input.trim();
@@ -213,11 +230,13 @@ const AdminVideos = () => {
   const [savingOrder, setSavingOrder] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<VideoRow | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [availability, setAvailability] = useState<AvailabilityValue>(EMPTY_AVAILABILITY);
+  const [availTarget, setAvailTarget] = useState<VideoRow | null>(null);
 
   const loadVideos = useCallback(async () => {
     const { data } = await supabase
       .from("videos")
-      .select("id, title, storage_path, youtube_id, category, description, featured, sort_order, created_at")
+      .select("id, title, storage_path, youtube_id, category, description, featured, sort_order, created_at, available_until, expired_message, expired_visibility")
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: false });
     setVideos((data ?? []) as VideoRow[]);
@@ -261,6 +280,9 @@ const AdminVideos = () => {
           description: description.trim() || null,
           featured,
           sort_order: nextSortOrder(),
+          available_until: availability.availableUntil,
+          expired_message: availability.expiredMessage.trim() || null,
+          expired_visibility: availability.expiredVisibility,
         });
         if (dbErr) throw dbErr;
         toast.success("Vídeo de YouTube añadido");
@@ -269,6 +291,7 @@ const AdminVideos = () => {
         setDescription("");
         setFeatured(false);
         setCategory("");
+        setAvailability(EMPTY_AVAILABILITY);
         loadVideos();
       } catch (err) {
         toast.error(err instanceof Error ? err.message : "Error al añadir");
@@ -300,6 +323,9 @@ const AdminVideos = () => {
         featured,
         sort_order: nextSortOrder(),
         duration_seconds: duration,
+        available_until: availability.availableUntil,
+        expired_message: availability.expiredMessage.trim() || null,
+        expired_visibility: availability.expiredVisibility,
       });
       if (dbErr) throw dbErr;
       toast.success("Vídeo subido correctamente");
@@ -308,6 +334,7 @@ const AdminVideos = () => {
       setDescription("");
       setFeatured(false);
       setCategory("");
+      setAvailability(EMPTY_AVAILABILITY);
       const inputEl = document.getElementById("video-file") as HTMLInputElement | null;
       if (inputEl) inputEl.value = "";
       loadVideos();
@@ -486,6 +513,13 @@ const AdminVideos = () => {
             </Field>
           )}
 
+          <div className="border-t border-border pt-5">
+            <p className="mb-4 text-small font-museo font-bold uppercase tracking-wide text-muted-foreground">
+              Derechos de emisión
+            </p>
+            <AvailabilityFields value={availability} onChange={setAvailability} />
+          </div>
+
           <Button type="submit" disabled={uploading}>
             <Upload size={18} />
             {uploading
@@ -558,6 +592,8 @@ const AdminVideos = () => {
           <div className="space-y-3">
             {filteredVideos.map((v) => {
               const thumb = v.youtube_id ? `https://i.ytimg.com/vi/${v.youtube_id}/hqdefault.jpg` : null;
+              const expired = isVideoExpired({ availableUntil: v.available_until });
+              const days = daysUntilExpiry({ availableUntil: v.available_until });
               return (
                 <div
                   key={v.id}
@@ -581,10 +617,25 @@ const AdminVideos = () => {
                   </div>
                   <div className="min-w-0 flex-1">
                     <span className="font-medium truncate block">{v.title}</span>
-                    <span className="badge-cat mt-1">
-                      {v.youtube_id ? <Youtube size={12} /> : <FileVideo size={12} />}
-                      {v.youtube_id ? "YouTube" : "Archivo"}
-                    </span>
+                    <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                      <span className="badge-cat">
+                        {v.youtube_id ? <Youtube size={12} /> : <FileVideo size={12} />}
+                        {v.youtube_id ? "YouTube" : "Archivo"}
+                      </span>
+                      {expired ? (
+                        <span className="badge-cat bg-destructive/15 text-destructive">
+                          <CalendarOff size={12} /> Caducado
+                        </span>
+                      ) : (
+                        days !== null &&
+                        days <= 30 && (
+                          <span className="badge-cat bg-amber-500/15 text-amber-500">
+                            <CalendarClock size={12} />
+                            {days <= 0 ? "Caduca hoy" : `Caduca en ${days} d\u00edas`}
+                          </span>
+                        )
+                      )}
+                    </div>
                   </div>
                   <Select value={v.category ?? "__none__"} onValueChange={(val) => updateCategory(v, val)}>
                     <SelectTrigger className="shrink-0 w-40">
@@ -607,6 +658,20 @@ const AdminVideos = () => {
                     <Star size={18} className={v.featured ? "fill-current" : ""} />
                   </button>
                   <button
+                    onClick={() => {
+                      setAvailability({
+                        availableUntil: v.available_until,
+                        expiredMessage: v.expired_message ?? "",
+                        expiredVisibility: v.expired_visibility === "badge" ? "badge" : "hidden",
+                      });
+                      setAvailTarget(v);
+                    }}
+                    title="Disponibilidad y caducidad"
+                    className="shrink-0 rounded-md p-1 text-muted-foreground transition-colors duration-200 ease-brand hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <CalendarOff size={18} />
+                  </button>
+                  <button
                     onClick={() => setDeleteTarget(v)}
                     title="Eliminar"
                     className="text-destructive hover:opacity-80 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md p-1 transition-opacity duration-200 ease-brand"
@@ -619,6 +684,19 @@ const AdminVideos = () => {
           </div>
         )}
       </div>
+
+      <AvailabilityDialog
+        open={!!availTarget}
+        onOpenChange={(open) => !open && setAvailTarget(null)}
+        videoId={availTarget?.id ?? null}
+        videoTitle={availTarget?.title ?? ""}
+        initial={{
+          availableUntil: availTarget?.available_until ?? null,
+          expiredMessage: availTarget?.expired_message ?? "",
+          expiredVisibility: availTarget?.expired_visibility === "badge" ? "badge" : "hidden",
+        }}
+        onSaved={loadVideos}
+      />
 
       <ConfirmDialog
         open={!!deleteTarget}
