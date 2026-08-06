@@ -342,14 +342,18 @@ export type Database = {
       }
       videos: {
         Row: {
+          available_until: string | null
           category: string | null
           created_at: string
           description: string | null
           duration_seconds: number | null
+          expired_message: string | null
+          expired_visibility: string
           featured: boolean
           id: string
           sort_order: number
           storage_path: string | null
+          subtitles_path: string | null
           title: string
           updated_at: string
           uploaded_by: string | null
@@ -357,14 +361,18 @@ export type Database = {
           youtube_id: string | null
         }
         Insert: {
+          available_until?: string | null
           category?: string | null
           created_at?: string
           description?: string | null
           duration_seconds?: number | null
+          expired_message?: string | null
+          expired_visibility?: string
           featured?: boolean
           id?: string
           sort_order?: number
           storage_path?: string | null
+          subtitles_path?: string | null
           title: string
           updated_at?: string
           uploaded_by?: string | null
@@ -372,14 +380,18 @@ export type Database = {
           youtube_id?: string | null
         }
         Update: {
+          available_until?: string | null
           category?: string | null
           created_at?: string
           description?: string | null
           duration_seconds?: number | null
+          expired_message?: string | null
+          expired_visibility?: string
           featured?: boolean
           id?: string
           sort_order?: number
           storage_path?: string | null
+          subtitles_path?: string | null
           title?: string
           updated_at?: string
           uploaded_by?: string | null
