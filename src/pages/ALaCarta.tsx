@@ -3,12 +3,23 @@ import { useSearchParams } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import VideoPlayer from "@/components/VideoPlayer";
+import { EmptyState } from "@/components/StateBlocks";
+import { Button } from "@/components/ui/button";
 import { trackContentView } from "@/lib/analytics";
-import { useVideos, formatDuration, formatDate, type Video } from "@/hooks/useVideos";
-import { Play, ChevronLeft, ChevronRight, Info } from "lucide-react";
+import {
+  useVideos,
+  formatDuration,
+  formatDate,
+  isVideoExpired,
+  expiredMessageOf,
+  visibleVideos,
+  type Video,
+} from "@/hooks/useVideos";
+import { Play, ChevronLeft, ChevronRight, Info, Loader2, CalendarOff, FileQuestion } from "lucide-react";
 
 const VideoCard = ({ video, onOpen }: { video: Video; onOpen: (v: Video) => void }) => {
   const duration = formatDuration(video.durationSeconds);
+  const expired = isVideoExpired(video);
   return (
     <button onClick={() => onOpen(video)} className="group text-left w-full">
       <div className="relative aspect-video rounded-lg overflow-hidden bg-black border border-border transition-all duration-300 group-hover:shadow-2xl group-hover:shadow-primary/20">
@@ -17,14 +28,14 @@ const VideoCard = ({ video, onOpen }: { video: Video; onOpen: (v: Video) => void
             src={video.thumbnail ?? ""}
             alt={video.title}
             loading="lazy"
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 ${expired ? "opacity-40 grayscale" : ""}`}
           />
         ) : (
           <video
             src={`${video.url}#t=1`}
             preload="metadata"
             muted
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 ${expired ? "opacity-40 grayscale" : ""}`}
           />
         )}
         <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
@@ -37,10 +48,16 @@ const VideoCard = ({ video, onOpen }: { video: Video; onOpen: (v: Video) => void
             {duration}
           </span>
         )}
-        {video.category && (
-          <span className="absolute top-2 left-2 bg-primary/90 text-primary-foreground text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded">
-            {video.category}
+        {expired ? (
+          <span className="absolute top-2 left-2 bg-destructive/90 text-white text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded">
+            Caducado
           </span>
+        ) : (
+          video.category && (
+            <span className="absolute top-2 left-2 bg-primary/90 text-primary-foreground text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded">
+              {video.category}
+            </span>
+          )
         )}
       </div>
       <p className="mt-2 text-sm font-medium text-foreground line-clamp-2 group-hover:text-primary transition-colors">
@@ -195,68 +212,119 @@ const ContentRow = ({
 const ALaCarta = () => {
   const { videos, loading } = useVideos();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [selected, setSelected] = useState<Video | null>(null);
+
+  /* El vídeo abierto se deriva SIEMPRE de la URL, así que en cuanto la lista
+     termina de cargar (entrada directa por enlace) se resuelve solo. */
+  const requestedId = searchParams.get("v");
+  const selected = useMemo(
+    () => (requestedId ? videos.find((v) => v.id === requestedId) ?? null : null),
+    [requestedId, videos],
+  );
+
+  const resolvingDirectLink = !!requestedId && loading;
+  const notFound = !!requestedId && !loading && !selected;
+  const expired = !!selected && isVideoExpired(selected);
 
   useEffect(() => {
-    const id = searchParams.get("v");
-    if (id) {
-      const found = videos.find((v) => v.id === id);
-      if (found) setSelected(found);
-    }
-  }, [searchParams, videos]);
+    if (selected && !expired) trackContentView("video", selected.id, "/a-la-carta");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected?.id, expired]);
 
-  useEffect(() => {
-    if (selected) trackContentView("video", selected.id, "/a-la-carta");
-  }, [selected?.id]);
+  /* Catálogo público: sin los caducados marcados como ocultos */
+  const publicVideos = useMemo(() => visibleVideos(videos), [videos]);
 
   const recent = useMemo(
     () =>
-      [...videos].sort(
+      [...publicVideos].sort(
         (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
       ),
-    [videos],
+    [publicVideos],
   );
 
   const heroVideos = useMemo(() => {
-    const featured = recent.filter((v) => v.featured);
-    return (featured.length ? featured : recent).slice(0, 5);
+    const playable = recent.filter((v) => !isVideoExpired(v));
+    const featured = playable.filter((v) => v.featured);
+    return (featured.length ? featured : playable).slice(0, 5);
   }, [recent]);
 
   const categories = useMemo(() => {
     const set = new Set<string>();
-    videos.forEach((v) => v.category && set.add(v.category));
+    publicVideos.forEach((v) => v.category && set.add(v.category));
     return Array.from(set).sort((a, b) => a.localeCompare(b, "es"));
-  }, [videos]);
+  }, [publicVideos]);
 
   const openVideo = useCallback(
     (video: Video) => {
-      setSelected(video);
       setSearchParams({ v: video.id });
       window.scrollTo({ top: 0, behavior: "smooth" });
     },
     [setSearchParams],
   );
 
-  const closeVideo = () => {
-    setSelected(null);
-    setSearchParams({});
-  };
+  const closeVideo = () => setSearchParams({});
+
+  const backButton = (
+    <button
+      onClick={closeVideo}
+      className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary transition-colors mb-4"
+    >
+      <ChevronLeft size={18} /> Volver a A la Carta
+    </button>
+  );
 
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
 
-      {selected ? (
+      {resolvingDirectLink ? (
+        /* Entrada directa por ?v=ID mientras llega el catálogo */
         <main className="pt-28 pb-16">
           <section className="container mx-auto px-4">
-            <button
-              onClick={closeVideo}
-              className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary transition-colors mb-4"
-            >
-              <ChevronLeft size={18} /> Volver a A la Carta
-            </button>
+            <div className="aspect-video w-full rounded-xl overflow-hidden bg-muted animate-pulse flex items-center justify-center">
+              <span className="flex items-center gap-3 text-sm text-muted-foreground">
+                <Loader2 size={20} className="animate-spin text-primary" />
+                Cargando vídeo...
+              </span>
+            </div>
+            <div className="mt-6 h-7 w-2/3 bg-muted rounded animate-pulse" />
+            <div className="mt-3 h-4 w-1/4 bg-muted rounded animate-pulse" />
+          </section>
+        </main>
+      ) : notFound ? (
+        <main className="pt-28 pb-16">
+          <section className="container mx-auto px-4">
+            <EmptyState
+              icon={FileQuestion}
+              title="Vídeo no encontrado"
+              description="El enlace no es válido o el vídeo ya no está disponible en A la Carta."
+              action={<Button onClick={closeVideo}>Volver a A la Carta</Button>}
+            />
+          </section>
+        </main>
+      ) : expired && selected ? (
+        <main className="pt-28 pb-16">
+          <section className="container mx-auto px-4">
+            {backButton}
+            <EmptyState
+              icon={CalendarOff}
+              title="Contenido no disponible"
+              description={expiredMessageOf(selected)}
+              action={<Button onClick={closeVideo}>Volver a A la Carta</Button>}
+            />
+            <h1 className="text-2xl md:text-3xl font-display mt-6">{selected.title}</h1>
+          </section>
+        </main>
+      ) : selected ? (
+        <main className="pt-28 pb-16">
+          <section className="container mx-auto px-4">
+            {backButton}
             <div className="aspect-video w-full bg-black rounded-xl overflow-hidden shadow-2xl">
-              <VideoPlayer src={selected.url} youtubeId={selected.youtubeId} autoPlay />
+              <VideoPlayer
+                src={selected.url}
+                youtubeId={selected.youtubeId}
+                subtitlesUrl={selected.subtitlesUrl}
+                autoPlay
+              />
             </div>
             <h1 className="text-2xl md:text-3xl font-display mt-6">{selected.title}</h1>
             <p className="text-sm text-muted-foreground mt-2">
@@ -279,7 +347,7 @@ const ALaCarta = () => {
             ))}
           </div>
         </main>
-      ) : videos.length === 0 ? (
+      ) : publicVideos.length === 0 ? (
         <main className="pt-28 pb-16 container mx-auto px-4">
           <h1 className="text-4xl md:text-6xl font-display mb-4">A LA CARTA</h1>
           <p className="text-muted-foreground">Todavía no hay vídeos disponibles.</p>
