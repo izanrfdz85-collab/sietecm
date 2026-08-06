@@ -1,6 +1,7 @@
+import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, Play, Film } from "lucide-react";
-import { useVideos, formatDuration, type Video } from "@/hooks/useVideos";
+import { useVideos, formatDuration, visibleVideos, isVideoExpired, type Video } from "@/hooks/useVideos";
 import { Button } from "@/components/ui/button";
 import { EmptyState, MediaSkeleton, Reveal, SectionHeading } from "@/components/StateBlocks";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
@@ -10,8 +11,10 @@ const ALaCartaSection = () => {
   const { settings } = useSiteSettings();
   const navigate = useNavigate();
 
-  const preview = videos.slice(0, 4);
+  const publicVideos = useMemo(() => visibleVideos(videos), [videos]);
+  const preview = publicVideos.slice(0, 4);
   const open = (video: Video) => navigate(`/a-la-carta?v=${video.id}`);
+
 
   return (
     <section id="alacarta" className="section-pad">
