@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import logo from "@/assets/logo.png";
+import logoAsset from "@/assets/cuencastv-7-color.png.asset.json";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
@@ -51,7 +51,7 @@ const SidebarContent = ({ onNavigate }: { onNavigate?: () => void }) => {
   return (
     <div className="flex h-full flex-col">
       <div className="px-6 pt-8 pb-6">
-        <img src={logo} alt="CuencasTV" className="h-14 w-auto object-contain" />
+        <img src={logoAsset.url} alt="CuencasTV" className="h-16 w-auto object-contain" />
       </div>
       <nav className="flex-1 space-y-1 px-3">
         {NAV_ITEMS.map(({ label, to, icon: Icon, end }) => (

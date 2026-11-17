@@ -30,10 +30,10 @@ const ProgramSchedule = () => {
           }
         />
 
-        <div className="surface divide-y divide-border overflow-hidden">
+        <div className="surface divide-y divide-border overflow-hidden rounded-[1.5rem]">
           {schedule.map((item, i) => (
             <Reveal key={`${item.time}-${i}`} delay={i * 30}>
-              <div className="group flex items-center gap-4 px-4 py-4 transition-colors duration-200 ease-brand hover:bg-primary/5 md:gap-8 md:px-6">
+              <div className="group flex items-center gap-4 px-4 py-4 transition-all duration-200 ease-brand hover:translate-x-1 hover:bg-primary/8 md:gap-8 md:px-6">
                 <span className="brand-title w-20 shrink-0 text-h3 text-muted-foreground transition-colors duration-200 group-hover:text-primary">
                   {item.time}
                 </span>

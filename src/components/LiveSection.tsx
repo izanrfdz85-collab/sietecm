@@ -37,7 +37,7 @@ const LiveSection = () => {
         />
 
         <Reveal>
-          <div className="mx-auto max-w-5xl">
+          <div className="live-stage mx-auto max-w-5xl">
             {isLive && embedUrl ? (
               <div className="media-frame aspect-video w-full">
                 <iframe

@@ -23,23 +23,23 @@ export interface ThemeSettings {
 }
 
 export const DEFAULT_THEME: ThemeSettings = {
-  preset: "cuencas",
-  background: "#0a1c22",
-  backgroundDeep: "#03111a",
-  backgroundRaise: "#0e2028",
-  foreground: "#f2f8f9",
-  card: "#102730",
-  primary: "#23befc",
-  accent: "#26c0bd",
-  brandNalon: "#26c0bd",
-  brandCuenca: "#006486",
-  muted: "#1c313a",
-  mutedForeground: "#9aacb2",
-  border: "#243a43",
-  destructive: "#e63946",
-  radius: 0.75,
-  glassBlur: 22,
-  glassOpacity: 0.14,
+  preset: "cuencas7",
+  background: "#07110e",
+  backgroundDeep: "#020705",
+  backgroundRaise: "#0d1c16",
+  foreground: "#f2fff9",
+  card: "#0d2119",
+  primary: "#00efa8",
+  accent: "#8bffda",
+  brandNalon: "#00efa8",
+  brandCuenca: "#00d68f",
+  muted: "#17372a",
+  mutedForeground: "#9fb8ad",
+  border: "#24483a",
+  destructive: "#ff4d6d",
+  radius: 1.15,
+  glassBlur: 18,
+  glassOpacity: 0.16,
 };
 
 export interface ThemePreset {
@@ -53,9 +53,9 @@ const base = DEFAULT_THEME;
 
 export const THEME_PRESETS: ThemePreset[] = [
   {
-    id: "cuencas",
-    name: "CuencasTV (oficial)",
-    description: "Azul profundo con cian CASTV y turquesa Nalón.",
+    id: "cuencas7",
+    name: "CuencasTV 7 (oficial)",
+    description: "Verde menta eléctrico, negro verdoso y energía joven.",
     values: { ...base },
   },
   {
@@ -227,28 +227,31 @@ export const applyTheme = (theme: ThemeSettings) => {
   set("--brand-nalon", hexToHslString(theme.brandNalon));
   set("--brand-cuenca", hexToHslString(theme.brandCuenca));
   set("--brand-castv", hexToHslString(theme.primary));
-  set("--brand-casplay", hexToHslString(theme.primary));
+  set("--brand-casplay", hexToHslString(theme.accent));
 
   set("--radius", `${theme.radius}rem`);
   set("--radius-media", `${theme.radius + 0.125}rem`);
   set("--glass-blur", `${theme.glassBlur}px`);
-  set("--glass-tint", `hsl(${hexToHslString(theme.brandCuenca)} / ${theme.glassOpacity})`);
+  set(
+    "--glass-tint",
+    `hsl(${hexToHslString(theme.backgroundRaise)} / ${Math.min(0.92, 0.55 + theme.glassOpacity)})`,
+  );
   set(
     "--glass-tint-strong",
-    `hsl(${hexToHslString(theme.brandCuenca)} / ${Math.min(0.9, theme.glassOpacity + 0.1)})`,
+    `hsl(${hexToHslString(theme.backgroundRaise)} / ${Math.min(0.96, 0.72 + theme.glassOpacity)})`,
   );
 
   set(
     "--gradient-brand",
-    `linear-gradient(160deg, hsl(${hexToHslString(theme.brandNalon)}), hsl(${hexToHslString(theme.brandCuenca)}))`,
+    `linear-gradient(120deg, hsl(${hexToHslString(theme.brandNalon)}), hsl(${hexToHslString(theme.accent)}))`,
   );
   set(
     "--gradient-brand-soft",
-    `linear-gradient(160deg, hsl(${hexToHslString(theme.brandNalon)} / 0.22), hsl(${hexToHslString(theme.brandCuenca)} / 0.28))`,
+    `linear-gradient(120deg, hsl(${hexToHslString(theme.brandNalon)} / 0.2), hsl(${hexToHslString(theme.accent)} / 0.08))`,
   );
   set(
     "--gradient-page",
-    `linear-gradient(160deg, hsl(${hexToHslString(shiftLightness(theme.background, 3))}) 0%, hsl(${hexToHslString(theme.background)}) 42%, hsl(${hexToHslString(theme.backgroundDeep)}) 100%)`,
+    `radial-gradient(circle at 88% -8%, hsl(${hexToHslString(theme.brandNalon)} / 0.13), transparent 32rem), radial-gradient(circle at -12% 42%, hsl(${hexToHslString(theme.brandCuenca)} / 0.1), transparent 30rem), linear-gradient(155deg, hsl(${hexToHslString(theme.backgroundRaise)}) 0%, hsl(${hexToHslString(theme.background)}) 38%, hsl(${hexToHslString(theme.backgroundDeep)}) 100%)`,
   );
 
   // Sidebar del panel

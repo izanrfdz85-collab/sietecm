@@ -134,10 +134,14 @@ export const SectionHeading = ({
   action?: React.ReactNode;
   className?: string;
 }) => (
-  <div className={cn("mb-8 flex flex-wrap items-end justify-between gap-4", className)}>
-    <div className="space-y-2">
-      {eyebrow && <span className="label-museo block text-primary">{eyebrow}</span>}
-      <h2 className="text-h2 md:text-h2-lg">{title}</h2>
+  <div className={cn("section-heading mb-9 flex flex-wrap items-end justify-between gap-4", className)}>
+    <div className="space-y-3">
+      {eyebrow && (
+        <span className="label-museo flex items-center gap-2 text-primary">
+          <span aria-hidden="true" className="text-body not-italic">//</span> {eyebrow}
+        </span>
+      )}
+      <h2 className="brand-title text-h2 md:text-h2-lg">{title}</h2>
     </div>
     {action}
   </div>

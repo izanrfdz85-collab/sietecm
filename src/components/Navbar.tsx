@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
-import defaultLogo from "@/assets/logo.png";
+import defaultLogo from "@/assets/cuencastv-7-color.png.asset.json";
 import AccessibilityMenu from "@/components/AccessibilityMenu";
 
 import { useSiteSettings } from "@/hooks/useSiteSettings";
@@ -29,7 +29,7 @@ const Navbar = () => {
 
   const { settings } = useSiteSettings();
   const signedLogo = useSignedAsset(settings.general.logoPath);
-  const logo = signedLogo ?? defaultLogo;
+  const logo = signedLogo ?? defaultLogo.url;
   const siteName = settings.general.siteName || "CuencasTV";
 
   /* Cambio visual del header al hacer scroll */
@@ -110,19 +110,11 @@ const Navbar = () => {
 
   return (
     <>
-      <header
-        className={cn(
-          "glass fixed top-0 left-0 right-0 z-50 transition-all duration-300 ease-brand",
-          scrolled
-            ? "border-b border-[var(--glass-border)] shadow-float"
-            : "border-b border-transparent",
-        )}
-      >
-
+      <header className="fixed inset-x-0 top-0 z-[60] px-3 pt-3 md:px-5">
         <nav
           className={cn(
-            "shell flex items-center justify-between transition-all duration-300 ease-brand",
-            scrolled ? "h-20 md:h-24" : "h-24 md:h-28",
+            "glass mx-auto flex max-w-[92rem] items-center justify-between rounded-[1.5rem] px-4 transition-all duration-300 ease-brand md:px-6",
+            scrolled ? "h-[4.5rem] shadow-float md:h-20" : "h-20 md:h-24",
           )}
           aria-label="Navegación principal"
         >
@@ -138,13 +130,13 @@ const Navbar = () => {
               height={96}
               className={cn(
                 "w-auto transition-all duration-300 ease-brand",
-                scrolled ? "h-16 md:h-20" : "h-20 md:h-24",
+                scrolled ? "h-14 md:h-16" : "h-16 md:h-20",
               )}
             />
-            <span className="brand-title hidden text-h3 sm:block">{siteName}</span>
+            <span className="brand-title hidden text-h3 xl:block">{siteName}</span>
           </a>
 
-          <div className="hidden items-center gap-8 lg:flex">
+          <div className="hidden items-center gap-1 lg:flex xl:gap-2">
             {navLinks.map((link) => (
               <a
                 key={link.label}
@@ -162,7 +154,7 @@ const Navbar = () => {
           <div className="flex items-center gap-2 lg:hidden">
             <AccessibilityMenu />
             <button
-              className="flex h-11 w-11 items-center justify-center rounded-lg text-foreground transition-colors duration-200 hover:bg-foreground/8"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-primary transition-all duration-200 hover:rotate-6 hover:bg-primary hover:text-primary-foreground"
               onClick={() => setOpen((o) => !o)}
               aria-expanded={open}
               aria-label={open ? "Cerrar menú" : "Abrir menú"}
@@ -200,7 +192,7 @@ const Navbar = () => {
       />
       <div
         className={cn(
-          "glass glass-strong fixed right-0 top-0 z-50 flex h-full w-[82%] max-w-sm flex-col gap-2 px-6 pt-28 transition-transform duration-300 ease-brand lg:hidden",
+          "glass glass-strong fixed right-0 top-0 z-50 flex h-full w-[82%] max-w-sm flex-col gap-2 rounded-l-[2rem] border-l-primary/30 px-6 pt-28 transition-transform duration-300 ease-brand lg:hidden",
           open ? "translate-x-0" : "translate-x-full",
         )}
       >

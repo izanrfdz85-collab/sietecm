@@ -94,11 +94,11 @@ export default {
         "section-sm": "4rem",
       },
       fontFamily: {
-        brand: ["Pais Alt", "Archivo Black", "system-ui", "sans-serif"],
-        museo: ["Museo", "Mulish", "system-ui", "sans-serif"],
-        /* alias heredado para no romper clases existentes */
-        display: ["Pais Alt", "Archivo Black", "system-ui", "sans-serif"],
-        body: ["Museo", "Mulish", "system-ui", "sans-serif"],
+        brand: ["Archivo Black", "system-ui", "sans-serif"],
+        museo: ["Space Grotesk", "system-ui", "sans-serif"],
+        /* alias heredados para no romper clases existentes */
+        display: ["Archivo Black", "system-ui", "sans-serif"],
+        body: ["Space Grotesk", "system-ui", "sans-serif"],
       },
       boxShadow: {
         card: "var(--shadow-card)",

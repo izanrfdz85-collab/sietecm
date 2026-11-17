@@ -52,9 +52,8 @@ const HeroSection = () => {
     navigate(target.startsWith("/") ? target : `/${target}`);
   };
 
-
   return (
-    <section className="relative flex min-h-[620px] items-end overflow-hidden pb-16 pt-40 md:min-h-[86vh] md:pb-24">
+    <section className="hero-modern relative flex min-h-[720px] items-center overflow-hidden pb-32 pt-36 md:min-h-[90vh] md:pb-36 md:pt-40">
       {slide.resolvedImage && (
         <img
           key={slide.id}
@@ -65,26 +64,34 @@ const HeroSection = () => {
           className="absolute inset-0 h-full w-full animate-fade-in object-cover"
         />
       )}
-      <div className="absolute inset-0 bg-gradient-to-t from-surface-deep via-surface-deep/70 to-transparent" />
-      <div className="absolute inset-0 bg-gradient-to-r from-surface-deep/90 via-surface-deep/40 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-t from-surface-deep via-surface-deep/55 to-surface-deep/15" />
+      <div className="absolute inset-0 bg-gradient-to-r from-surface-deep/95 via-surface-deep/50 to-transparent" />
+      <div className="hero-diagonal" aria-hidden="true" />
+      <div className="hero-seven" aria-hidden="true">07</div>
 
-      <div className="shell relative">
+      <div className="shell relative z-10">
+        <div className="mb-5 flex items-center gap-3">
+          <span className="hero-kicker">Cuencas TV</span>
+          <span className="h-px w-10 bg-primary/70" aria-hidden="true" />
+          <span className="label-museo text-foreground/70">Canal 07</span>
+        </div>
+
         <div
           key={slide.id}
-          className="glass max-w-2xl animate-fade-in-up rounded-xl p-6 md:p-8"
+          className="hero-panel glass max-w-3xl animate-fade-in-up p-6 md:p-10"
         >
           {slide.badge && (
-            <span className="badge-cat badge-cat-brand mb-4">{slide.badge}</span>
+            <span className="badge-cat badge-cat-brand mb-5">{slide.badge}</span>
           )}
-          <h1 className="text-h1 md:text-h1-lg">{slide.title}</h1>
+          <h1 className="max-w-3xl text-h1 md:text-h1-lg">{slide.title}</h1>
           {slide.subtitle && (
-            <p className="prose-museo mt-4 text-body text-muted-foreground md:text-body-lg">
+            <p className="mt-5 max-w-2xl text-body font-medium text-foreground/75 md:text-body-lg">
               {slide.subtitle}
             </p>
           )}
 
           {(slide.primaryLabel || slide.secondaryLabel) && (
-            <div className="mt-7 flex flex-wrap gap-3">
+            <div className="mt-8 flex flex-wrap gap-3">
               {slide.primaryLabel && (
                 <Button size="lg" onClick={() => go(slide.primaryHref)}>
                   <Play className="fill-current" /> {slide.primaryLabel}
@@ -99,7 +106,7 @@ const HeroSection = () => {
           )}
 
           {!slide.primaryLabel && !slide.secondaryLabel && !loading && (
-            <div className="mt-7">
+            <div className="mt-8">
               <Button size="lg" variant="outline" onClick={() => navigate("/a-la-carta")}>
                 Ver contenido <ArrowRight />
               </Button>
@@ -115,15 +122,25 @@ const HeroSection = () => {
                 onClick={() => setIndex(i)}
                 aria-label={`Ir al destacado ${i + 1}: ${s.title}`}
                 className={cn(
-                  "h-1.5 rounded-full transition-all duration-300 ease-brand",
+                  "h-2 rounded-full transition-all duration-300 ease-brand",
                   i === index
-                    ? "w-10 bg-gradient-brand"
-                    : "w-4 bg-foreground/30 hover:bg-foreground/60",
+                    ? "w-12 bg-gradient-brand shadow-glow"
+                    : "w-5 bg-foreground/30 hover:bg-foreground/60",
                 )}
               />
             ))}
           </div>
         )}
+      </div>
+
+      <div className="brand-ticker" aria-hidden="true">
+        <div className="brand-ticker-track">
+          {[0, 1].map((copy) => (
+            <span key={copy}>
+              En Directo <b>✦</b> A La Carta <b>✦</b> Audio <b>✦</b> Noticias <b>✦</b> Galería <b>✦</b> CuencasTV 07 <b>✦</b>
+            </span>
+          ))}
+        </div>
       </div>
     </section>
   );

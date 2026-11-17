@@ -5,6 +5,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { SectionHeading } from "@/components/StateBlocks";
 
 interface Article {
   title: string;
@@ -140,18 +142,19 @@ const NewsSection = () => {
   }, []);
 
   return (
-    <section id="noticias" className="container mx-auto px-4 py-16">
-      <div className="flex items-center justify-between mb-8">
-        <h2 className="text-4xl md:text-5xl font-display">ÚLTIMAS NOTICIAS</h2>
-        <a
-          href={SOURCE_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-sm font-medium text-primary hover:underline"
-        >
-          Ver más en El Comercio →
-        </a>
-      </div>
+    <section id="noticias" className="section-pad">
+      <div className="shell">
+        <SectionHeading
+          eyebrow="Actualidad de las Cuencas"
+          title="ÚLTIMAS NOTICIAS"
+          action={
+            <Button asChild variant="ghost">
+              <a href={SOURCE_URL} target="_blank" rel="noopener noreferrer">
+                Ver más en El Comercio →
+              </a>
+            </Button>
+          }
+        />
 
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -171,9 +174,9 @@ const NewsSection = () => {
             <div
               key={article.title}
               onClick={() => openArticle(article)}
-              className="group rounded-lg overflow-hidden bg-card cursor-pointer hover:shadow-lg transition-shadow"
+              className="group cursor-pointer"
             >
-              <div className="aspect-video overflow-hidden">
+              <div className="media-frame aspect-video">
                 <img
                   src={article.image}
                   alt={article.title}
@@ -181,11 +184,9 @@ const NewsSection = () => {
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
               </div>
-              <div className="p-5">
-                <span className="text-xs font-bold text-primary uppercase tracking-wider">
-                  Cuencas
-                </span>
-                <h3 className="mt-2 font-semibold leading-snug group-hover:text-primary transition-colors line-clamp-3">
+              <div className="px-1 pt-4">
+                <span className="badge-cat">Cuencas</span>
+                <h3 className="mt-3 text-h4 leading-snug transition-colors group-hover:text-primary line-clamp-3">
                   {article.title}
                 </h3>
               </div>
@@ -236,6 +237,7 @@ const NewsSection = () => {
           </p>
         </DialogContent>
       </Dialog>
+      </div>
     </section>
   );
 };
