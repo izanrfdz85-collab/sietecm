@@ -12,14 +12,14 @@ import { cn } from "@/lib/utils";
  *  - glass     -> sobre imagen / superficies de cristal
  */
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-museo font-bold italic text-small ring-offset-background transition-all duration-200 ease-brand hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-museo font-medium text-small ring-offset-background transition-colors duration-200 ease-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         default:
-          "bg-gradient-brand text-primary-foreground shadow-card hover:brightness-110 hover:shadow-glow active:brightness-95",
+          "bg-foreground [color:hsl(var(--background))] shadow-sm hover:bg-primary hover:[color:hsl(var(--primary-foreground))]",
         primary:
-          "bg-primary text-primary-foreground shadow-card hover:bg-primary/90 hover:shadow-glow",
+          "bg-primary [color:hsl(var(--primary-foreground))] shadow-card hover:bg-primary/90",
         destructive:
           "bg-destructive text-destructive-foreground hover:bg-destructive/90",
         outline:
@@ -30,7 +30,7 @@ const buttonVariants = cva(
           "text-muted-foreground hover:text-foreground hover:bg-foreground/5",
         link: "text-primary underline-offset-4 hover:underline",
         glass:
-          "glass rounded-full text-foreground hover:bg-primary/15 hover:text-primary",
+          "glass rounded-lg text-foreground hover:bg-primary/10 hover:text-primary",
       },
       size: {
         default: "h-10 px-4 py-2",

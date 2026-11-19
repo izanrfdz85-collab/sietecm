@@ -83,10 +83,10 @@ export default {
         "body-lg": ["1.125rem", { lineHeight: "1.7" }],
         "h4": ["1.125rem", { lineHeight: "1.3" }],
         "h3": ["1.375rem", { lineHeight: "1.25" }],
-        "h2": ["1.875rem", { lineHeight: "1.15" }],
-        "h2-lg": ["2.5rem", { lineHeight: "1.05" }],
-        "h1": ["2.75rem", { lineHeight: "0.98" }],
-        "h1-lg": ["4.5rem", { lineHeight: "0.92" }],
+        "h2": ["1.75rem", { lineHeight: "1.2" }],
+        "h2-lg": ["2.25rem", { lineHeight: "1.15" }],
+        "h1": ["2.5rem", { lineHeight: "1.08" }],
+        "h1-lg": ["3.75rem", { lineHeight: "1.05" }],
         "display": ["6rem", { lineHeight: "0.9" }],
       },
       spacing: {
@@ -94,11 +94,11 @@ export default {
         "section-sm": "4rem",
       },
       fontFamily: {
-        brand: ["Archivo Black", "system-ui", "sans-serif"],
-        museo: ["Space Grotesk", "system-ui", "sans-serif"],
+        brand: ["Manrope", "system-ui", "sans-serif"],
+        museo: ["Manrope", "system-ui", "sans-serif"],
         /* alias heredados para no romper clases existentes */
-        display: ["Archivo Black", "system-ui", "sans-serif"],
-        body: ["Space Grotesk", "system-ui", "sans-serif"],
+        display: ["Manrope", "system-ui", "sans-serif"],
+        body: ["Manrope", "system-ui", "sans-serif"],
       },
       boxShadow: {
         card: "var(--shadow-card)",

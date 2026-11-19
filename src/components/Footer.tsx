@@ -51,13 +51,12 @@ const Footer = () => {
   return (
     <footer className="relative isolate overflow-hidden border-t border-primary/20 bg-surface-deep">
       <div className="absolute inset-x-0 top-0 h-1 bg-gradient-brand" />
-      <div className="footer-seven" aria-hidden="true">7</div>
       <div className="shell relative py-16 md:py-20">
         <div className="grid grid-cols-1 gap-12 md:grid-cols-4 lg:grid-cols-[1.35fr_.65fr_.65fr_.65fr]">
           <div className="space-y-5">
             <div className="flex flex-wrap items-center gap-5">
-              <img src={logo} alt={siteName} width={260} height={135} className="h-24 w-auto" />
-              <span className="brand-title text-h2">{siteName}</span>
+              <img src={logo} alt={siteName} width={240} height={125} className="h-20 w-auto" />
+              <span className="brand-title text-h3">{siteName}</span>
             </div>
             <p className="max-w-sm text-small text-muted-foreground">{tagline}</p>
 
@@ -81,15 +80,13 @@ const Footer = () => {
 
           {footerColumns.map((col) => (
             <nav key={col.title} aria-label={col.title}>
-              <h3 className="label-museo mb-5 flex items-center gap-2 text-primary">
-                <span aria-hidden="true">//</span> {col.title}
-              </h3>
+              <h3 className="label-museo mb-5 text-primary">{col.title}</h3>
               <ul className="space-y-3">
                 {col.links.map((link) => (
                   <li key={link.label}>
                     <Link
                       to={link.href}
-                      className="text-small font-medium text-muted-foreground transition-all duration-200 ease-brand hover:pl-1 hover:text-primary"
+                      className="text-small font-medium text-muted-foreground transition-colors duration-200 ease-brand hover:text-primary"
                     >
                       {link.label}
                     </Link>
@@ -114,7 +111,7 @@ const Footer = () => {
 
         <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6 text-meta text-muted-foreground">
           <span>© {new Date().getFullYear()} {siteName}. Todos los derechos reservados.</span>
-          <span className="label-museo text-primary">Hecho en las Cuencas · 07</span>
+          <span className="text-meta text-muted-foreground">Televisión de las Cuencas</span>
         </div>
       </div>
     </footer>

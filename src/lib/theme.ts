@@ -23,23 +23,23 @@ export interface ThemeSettings {
 }
 
 export const DEFAULT_THEME: ThemeSettings = {
-  preset: "cuencas7",
-  background: "#07110e",
-  backgroundDeep: "#020705",
-  backgroundRaise: "#0d1c16",
-  foreground: "#f2fff9",
-  card: "#0d2119",
-  primary: "#00efa8",
-  accent: "#8bffda",
-  brandNalon: "#00efa8",
-  brandCuenca: "#00d68f",
-  muted: "#17372a",
-  mutedForeground: "#9fb8ad",
-  border: "#24483a",
-  destructive: "#ff4d6d",
-  radius: 1.15,
-  glassBlur: 18,
-  glassOpacity: 0.16,
+  preset: "cuencas7-sobrio",
+  background: "#111312",
+  backgroundDeep: "#090b0a",
+  backgroundRaise: "#171a18",
+  foreground: "#f2f4f3",
+  card: "#151816",
+  primary: "#8fcbb2",
+  accent: "#b0d8c5",
+  brandNalon: "#8fcbb2",
+  brandCuenca: "#4f8d73",
+  muted: "#222724",
+  mutedForeground: "#a1aaa5",
+  border: "#2b302d",
+  destructive: "#e06c75",
+  radius: 0.65,
+  glassBlur: 12,
+  glassOpacity: 0.08,
 };
 
 export interface ThemePreset {
@@ -53,9 +53,9 @@ const base = DEFAULT_THEME;
 
 export const THEME_PRESETS: ThemePreset[] = [
   {
-    id: "cuencas7",
+    id: "cuencas7-sobrio",
     name: "CuencasTV 7 (oficial)",
-    description: "Verde menta eléctrico, negro verdoso y energía joven.",
+    description: "Carbón neutro, tipografía limpia y acentos verdes discretos.",
     values: { ...base },
   },
   {
@@ -251,7 +251,7 @@ export const applyTheme = (theme: ThemeSettings) => {
   );
   set(
     "--gradient-page",
-    `radial-gradient(circle at 88% -8%, hsl(${hexToHslString(theme.brandNalon)} / 0.13), transparent 32rem), radial-gradient(circle at -12% 42%, hsl(${hexToHslString(theme.brandCuenca)} / 0.1), transparent 30rem), linear-gradient(155deg, hsl(${hexToHslString(theme.backgroundRaise)}) 0%, hsl(${hexToHslString(theme.background)}) 38%, hsl(${hexToHslString(theme.backgroundDeep)}) 100%)`,
+    `linear-gradient(180deg, hsl(${hexToHslString(theme.background)}) 0%, hsl(${hexToHslString(theme.backgroundDeep)}) 100%)`,
   );
 
   // Sidebar del panel

@@ -22,7 +22,6 @@ const SECTION_IDS = ["envivo", "alacarta", "programacion", "noticias"];
 
 const Navbar = () => {
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const navigate = useNavigate();
   const location = useLocation();
@@ -31,14 +30,6 @@ const Navbar = () => {
   const signedLogo = useSignedAsset(settings.general.logoPath);
   const logo = signedLogo ?? defaultLogo.url;
   const siteName = settings.general.siteName || "CuencasTV";
-
-  /* Cambio visual del header al hacer scroll */
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   /* Marca la sección activa mientras se navega por la portada */
   useEffect(() => {
@@ -110,33 +101,27 @@ const Navbar = () => {
 
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-[60] px-3 pt-3 md:px-5">
+      <header className="fixed inset-x-0 top-0 z-[60] border-b border-border bg-surface-deep/85 backdrop-blur-xl">
         <nav
-          className={cn(
-            "glass mx-auto flex max-w-[92rem] items-center justify-between rounded-[1.5rem] px-4 transition-all duration-300 ease-brand md:px-6",
-            scrolled ? "h-[4.5rem] shadow-float md:h-20" : "h-20 md:h-24",
-          )}
+          className="shell flex h-20 items-center justify-between md:h-24"
           aria-label="Navegación principal"
         >
           <a
             href="/"
             onClick={(e) => handleClick(e, "/")}
-            className="flex shrink-0 items-center gap-4 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            className="flex shrink-0 items-center gap-3 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             <img
               src={logo}
               alt={siteName}
               width={320}
               height={96}
-              className={cn(
-                "w-auto transition-all duration-300 ease-brand",
-                scrolled ? "h-14 md:h-16" : "h-16 md:h-20",
-              )}
+              className="h-14 w-auto md:h-16"
             />
-            <span className="brand-title hidden text-h3 xl:block">{siteName}</span>
+            <span className="brand-title hidden text-h4 xl:block">{siteName}</span>
           </a>
 
-          <div className="hidden items-center gap-1 lg:flex xl:gap-2">
+          <div className="hidden items-center gap-6 lg:flex">
             {navLinks.map((link) => (
               <a
                 key={link.label}
@@ -154,7 +139,7 @@ const Navbar = () => {
           <div className="flex items-center gap-2 lg:hidden">
             <AccessibilityMenu />
             <button
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-primary transition-all duration-200 hover:rotate-6 hover:bg-primary hover:text-primary-foreground"
+              className="flex h-10 w-10 items-center justify-center rounded-lg border border-border text-foreground transition-colors duration-200 hover:border-primary/50 hover:text-primary"
               onClick={() => setOpen((o) => !o)}
               aria-expanded={open}
               aria-label={open ? "Cerrar menú" : "Abrir menú"}
@@ -192,7 +177,7 @@ const Navbar = () => {
       />
       <div
         className={cn(
-          "glass glass-strong fixed right-0 top-0 z-50 flex h-full w-[82%] max-w-sm flex-col gap-2 rounded-l-[2rem] border-l-primary/30 px-6 pt-28 transition-transform duration-300 ease-brand lg:hidden",
+          "glass glass-strong fixed right-0 top-0 z-50 flex h-full w-[82%] max-w-sm flex-col gap-2 border-l border-border px-6 pt-28 transition-transform duration-300 ease-brand lg:hidden",
           open ? "translate-x-0" : "translate-x-full",
         )}
       >
