@@ -51,7 +51,7 @@ const SidebarContent = ({ onNavigate }: { onNavigate?: () => void }) => {
   return (
     <div className="flex h-full flex-col">
       <div className="px-6 pt-8 pb-6">
-        <img src={logoAsset.url} alt="CuencasTV" className="h-16 w-auto object-contain" />
+        <img src={logoAsset.url} alt="LaSiete" className="h-16 w-auto object-contain" />
       </div>
       <nav className="flex-1 space-y-1 px-3">
         {NAV_ITEMS.map(({ label, to, icon: Icon, end }) => (

@@ -29,7 +29,7 @@ const Navbar = () => {
   const { settings } = useSiteSettings();
   const signedLogo = useSignedAsset(settings.general.logoPath);
   const logo = signedLogo ?? defaultLogo.url;
-  const siteName = settings.general.siteName || "CuencasTV";
+  const siteName = settings.general.siteName || "LaSiete";
 
   /* Marca la sección activa mientras se navega por la portada */
   useEffect(() => {

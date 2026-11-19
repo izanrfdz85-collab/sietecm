@@ -264,7 +264,7 @@ const AdminNoticias = () => {
   return (
     <AdminPage
       title="Noticias"
-      description="Publica y gestiona la actualidad de CuencasTV. Los borradores no se muestran en la web."
+      description="Publica y gestiona la actualidad de LaSiete. Los borradores no se muestran en la web."
       actions={
         <Button onClick={startNew}>
           <Plus size={18} /> Nueva noticia

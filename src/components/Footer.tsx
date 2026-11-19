@@ -15,7 +15,7 @@ const footerColumns = [
     ],
   },
   {
-    title: "CuencasTV",
+    title: "LaSiete",
     links: [
       { label: "Sobre nosotros", href: "/sobre-nosotros" },
       { label: "Trabaja con nosotros", href: "/trabaja-con-nosotros" },

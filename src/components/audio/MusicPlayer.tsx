@@ -199,7 +199,7 @@ const MusicPlayer = ({ queue, index, onIndexChange, onClose }: MusicPlayerProps)
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-small font-museo font-bold">{item.title}</span>
                         <span className="block truncate text-meta text-muted-foreground">
-                          {item.artist || item.category || "CuencasTV"}
+                          {item.artist || item.category || "LaSiete"}
                         </span>
                       </span>
                       <span className="text-meta text-muted-foreground">{fmt(item.durationSeconds ?? 0)}</span>
@@ -215,7 +215,7 @@ const MusicPlayer = ({ queue, index, onIndexChange, onClose }: MusicPlayerProps)
                 <div className="text-center">
                   <h1 className="text-h2">{current.title}</h1>
                   <p className="mt-2 text-muted-foreground">
-                    {current.artist || "CuencasTV"}
+                    {current.artist || "LaSiete"}
                     {current.category ? ` · ${current.category}` : ""}
                   </p>
                 </div>
@@ -295,7 +295,7 @@ const MusicPlayer = ({ queue, index, onIndexChange, onClose }: MusicPlayerProps)
             <span className="min-w-0">
               <span className="block truncate text-small font-museo font-bold">{current.title}</span>
               <span className="block truncate text-meta text-muted-foreground">
-                {current.artist || "CuencasTV"}
+                {current.artist || "LaSiete"}
               </span>
             </span>
           </button>

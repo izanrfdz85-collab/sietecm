@@ -1,4 +1,4 @@
-TIPOGRAFÍAS DE MARCA — CuencasTV
+TIPOGRAFÍAS DE MARCA — LaSiete
 =================================
 
 Sube aquí los archivos de las fuentes del Manual de Identidad Corporativa

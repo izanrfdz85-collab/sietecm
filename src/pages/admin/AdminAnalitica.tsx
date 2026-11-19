@@ -216,7 +216,7 @@ const AdminAnalitica = () => {
   return (
     <AdminPage
       title="Analítica"
-      description="Datos reales del contador propio de CuencasTV: visitas, contenido más visto y origen del tráfico (últimos 30 días)."
+      description="Datos reales del contador propio de LaSiete: visitas, contenido más visto y origen del tráfico (últimos 30 días)."
     >
       {loading ? (
         <p className="text-small text-muted-foreground">Cargando datos…</p>

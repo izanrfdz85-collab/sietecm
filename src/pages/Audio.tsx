@@ -83,7 +83,7 @@ const TrackRow = ({
         {item.title}
       </span>
       <span className="block truncate text-meta text-muted-foreground">
-        {item.artist || "CuencasTV"}
+        {item.artist || "LaSiete"}
         {item.category ? ` · ${item.category}` : ""}
       </span>
     </span>
@@ -162,7 +162,7 @@ const Audio = () => {
                     <span className="label-museo text-primary">Destacado</span>
                     <h2 className="mt-2 text-h1">{hero.title}</h2>
                     <p className="mt-2 text-muted-foreground">
-                      {hero.artist || "CuencasTV"}
+                      {hero.artist || "LaSiete"}
                       {hero.category ? ` · ${hero.category}` : ""}
                     </p>
                     {hero.description && (

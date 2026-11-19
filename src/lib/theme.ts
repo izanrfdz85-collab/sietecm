@@ -1,4 +1,4 @@
-/* Sistema de temas personalizables de CuencasTV.
+/* Sistema de temas personalizables de LaSiete.
    Los valores se guardan en site_settings (clave "theme") como HEX
    y se aplican como variables CSS en HSL sobre :root. */
 

@@ -6,6 +6,7 @@ import { useSiteSettings } from "@/hooks/useSiteSettings";
 const withParents = (url: string) => {
   if (!url.includes("player.twitch.tv") || url.includes("parent=")) return url;
   const parents = [
+    "sietecm.lovable.app",
     "cuencastv.lovable.app",
     "id-preview--232aa6a0-21c7-4b50-814c-25d4fcd7460c.lovable.app",
     "localhost",

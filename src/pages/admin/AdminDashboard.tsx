@@ -45,7 +45,7 @@ const AdminDashboard = () => {
     .slice(0, 5);
 
   return (
-    <AdminPage title="Panel" description="Resumen general de CuencasTV.">
+    <AdminPage title="Panel" description="Resumen general de LaSiete.">
       {loading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           {Array.from({ length: 5 }).map((_, i) => (

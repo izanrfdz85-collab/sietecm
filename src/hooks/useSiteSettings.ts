@@ -89,13 +89,13 @@ export const DEFAULT_PAGES: PagesSettings = {
   sobreNosotros: page({
     title: "Sobre nosotros",
     intro:
-      "CuencasTV es el canal de televisión de referencia en las Cuencas Mineras de Asturias.",
+      "LaSiete es el canal de televisión de referencia en las Cuencas Mineras de Asturias.",
     body: "Nacimos con la vocación de dar voz a nuestra comarca, contando las historias que nos importan y acercando la actualidad local a todos los hogares.\n\nNuestro equipo está formado por profesionales comprometidos con el periodismo de proximidad, la cultura y el entretenimiento de calidad.\n\nCreemos en el poder de la televisión local como herramienta de cohesión social y desarrollo cultural.",
   }),
   trabaja: page({
     title: "Trabaja con nosotros",
     intro:
-      "¿Te gustaría formar parte del equipo de CuencasTV? Envíanos tus datos y cuéntanos qué puedes aportar.",
+      "¿Te gustaría formar parte del equipo de LaSiete? Envíanos tus datos y cuéntanos qué puedes aportar.",
     successTitle: "¡Solicitud recibida!",
     successText:
       "Revisaremos tu perfil y nos pondremos en contacto contigo si encajas en alguna vacante.",
@@ -104,7 +104,7 @@ export const DEFAULT_PAGES: PagesSettings = {
   publicidad: page({
     title: "Publicidad",
     intro:
-      "Anuncia tu empresa en CuencasTV de forma totalmente gratuita y llega a miles de espectadores en las Cuencas. Cuéntanos tu proyecto y te preparamos una propuesta a medida.",
+      "Anuncia tu empresa en LaSiete de forma totalmente gratuita y llega a miles de espectadores en las Cuencas. Cuéntanos tu proyecto y te preparamos una propuesta a medida.",
     successTitle: "¡Solicitud recibida!",
     successText: "Nuestro equipo comercial se pondrá en contacto contigo en breve.",
     buttonLabel: "Solicitar información",
@@ -114,16 +114,16 @@ export const DEFAULT_PAGES: PagesSettings = {
     intro:
       "¿Tienes alguna consulta, sugerencia o quieres ponerte en contacto con nosotros? Rellena el formulario y te responderemos lo antes posible.",
     successTitle: "¡Mensaje enviado!",
-    successText: "Gracias por contactar con CuencasTV. Te responderemos pronto.",
+    successText: "Gracias por contactar con LaSiete. Te responderemos pronto.",
     buttonLabel: "Enviar mensaje",
   }),
   avisoLegal: page({
     title: "Aviso legal",
-    body: "En cumplimiento de la Ley 34/2002, de 11 de julio, de Servicios de la Sociedad de la Información y de Comercio Electrónico (LSSI-CE), se informa que este sitio web es propiedad de CuencasTV.\n\nTodos los contenidos de este sitio web, incluyendo textos, fotografías, gráficos, imágenes, iconos, tecnología y software, así como su diseño gráfico y códigos fuente, constituyen una obra cuya propiedad pertenece a CuencasTV.\n\nCuencasTV no se hace responsable de los daños y perjuicios que pudieran derivarse del uso de la información contenida en esta web.",
+    body: "En cumplimiento de la Ley 34/2002, de 11 de julio, de Servicios de la Sociedad de la Información y de Comercio Electrónico (LSSI-CE), se informa que este sitio web es propiedad de LaSiete.\n\nTodos los contenidos de este sitio web, incluyendo textos, fotografías, gráficos, imágenes, iconos, tecnología y software, así como su diseño gráfico y códigos fuente, constituyen una obra cuya propiedad pertenece a LaSiete.\n\nLaSiete no se hace responsable de los daños y perjuicios que pudieran derivarse del uso de la información contenida en esta web.",
   }),
   privacidad: page({
     title: "Política de privacidad",
-    body: "En CuencasTV tratamos los datos personales que nos facilitas con la única finalidad de atender tu solicitud.\n\nNo cedemos tus datos a terceros salvo obligación legal. Puedes ejercer tus derechos de acceso, rectificación y supresión escribiéndonos a nuestro email de contacto.",
+    body: "En LaSiete tratamos los datos personales que nos facilitas con la única finalidad de atender tu solicitud.\n\nNo cedemos tus datos a terceros salvo obligación legal. Puedes ejercer tus derechos de acceso, rectificación y supresión escribiéndonos a nuestro email de contacto.",
   }),
   cookies: page({
     title: "Política de cookies",
@@ -134,7 +134,7 @@ export const DEFAULT_PAGES: PagesSettings = {
 
 export const DEFAULT_SETTINGS: SiteSettings = {
   general: {
-    siteName: "CuencasTV",
+    siteName: "LaSiete",
     tagline: "Tu canal de televisión de las Cuencas. Entretenimiento, noticias y mucho más.",
     logoPath: null,
     contactEmail: "contactosmramedia@gmail.com",
