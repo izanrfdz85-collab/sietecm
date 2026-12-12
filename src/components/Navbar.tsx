@@ -30,6 +30,7 @@ const Navbar = () => {
   const signedLogo = useSignedAsset(settings.general.logoPath);
   const logo = signedLogo ?? defaultLogo.url;
   const siteName = settings.general.siteName || "LaSiete";
+  const isLive = settings.live.isLive;
 
   /* Marca la sección activa mientras se navega por la portada */
   useEffect(() => {
@@ -131,6 +132,12 @@ const Navbar = () => {
                 className="nav-link rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
               >
                 {link.label}
+                {link.label === "En Directo" && isLive && (
+                <span
+                  className="ml-1.5 inline-block h-1.5 w-1.5 animate-pulse-soft rounded-full bg-destructive align-middle"
+                  aria-label="En emisión"
+                />
+              )}
               </a>
             ))}
             <AccessibilityMenu />
@@ -194,6 +201,12 @@ const Navbar = () => {
             )}
           >
             {link.label}
+            {link.label === "En Directo" && isLive && (
+                <span
+                  className="ml-1.5 inline-block h-1.5 w-1.5 animate-pulse-soft rounded-full bg-destructive align-middle"
+                  aria-label="En emisión"
+                />
+              )}
           </a>
         ))}
       </div>

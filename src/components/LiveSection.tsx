@@ -1,6 +1,8 @@
-import { Radio } from "lucide-react";
+import { Clock, Radio } from "lucide-react";
 import { Reveal, SectionHeading } from "@/components/StateBlocks";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
+import { useNowPlaying } from "@/hooks/useNowPlaying";
+import { cn } from "@/lib/utils";
 
 /** Añade los dominios permitidos al reproductor de Twitch si hace falta. */
 const withParents = (url: string) => {
@@ -18,13 +20,18 @@ const withParents = (url: string) => {
 const LiveSection = () => {
   const { settings } = useSiteSettings();
   const { isLive, embedUrl, offlineMessage, schedule } = settings.live;
+  const siteName = settings.general.siteName || "LaSiete";
+  const { current, upcoming } = useNowPlaying(schedule);
+
+  const hasGuide = schedule.length > 0;
+  const nextSlots = upcoming.slice(0, 4);
 
   return (
     <section id="envivo" className="section-pad bg-surface-raise/60">
       <div className="shell">
         <SectionHeading
           eyebrow="Señal del canal"
-          title="EN DIRECTO"
+          title="En directo"
           action={
             isLive ? (
               <span className="badge-live">
@@ -38,45 +45,89 @@ const LiveSection = () => {
         />
 
         <Reveal>
-          <div className="live-stage mx-auto max-w-5xl">
+          <div
+            className={cn(
+              "grid gap-6",
+              hasGuide ? "lg:grid-cols-[minmax(0,1fr)_21rem]" : "mx-auto max-w-5xl",
+            )}
+          >
+            {/* Señal */}
             {isLive && embedUrl ? (
-              <div className="media-frame aspect-video w-full">
+              <div className="media-frame aspect-video w-full !transform-none shadow-float">
                 <iframe
                   src={withParents(embedUrl)}
-                  title="Emisión en directo de CuencasTV"
-                  height="100%"
-                  width="100%"
+                  title={`Emisión en directo de ${siteName}`}
                   allowFullScreen
                   className="h-full w-full"
                 />
               </div>
             ) : (
-              <div className="surface flex flex-col items-center gap-4 px-6 py-16 text-center">
-                <span className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-brand-soft border border-[var(--glass-border)]">
+              <div className="media-frame relative flex aspect-video w-full !transform-none flex-col items-center justify-center gap-4 bg-gradient-to-br from-surface-raise to-surface-deep px-6 text-center">
+                <span className="flex h-16 w-16 items-center justify-center rounded-full border border-[var(--glass-border)] bg-primary/10">
                   <Radio size={28} className="text-primary" strokeWidth={1.6} />
                 </span>
-                <h3 className="text-h4">Ahora no hay emisión</h3>
+                <h3 className="text-h4 font-semibold md:text-h2">Ahora no hay emisión</h3>
                 <p className="max-w-md text-small text-muted-foreground">
                   {offlineMessage || "Ahora mismo no hay emisión en directo."}
                 </p>
-
-                {schedule.length > 0 && (
-                  <div className="mt-4 w-full max-w-md space-y-1 text-left">
-                    <span className="label-museo block text-primary">Próximas emisiones</span>
-                    {schedule.slice(0, 4).map((slot, i) => (
-                      <div
-                        key={`${slot.time}-${i}`}
-                        className="flex items-baseline gap-4 border-b border-border py-2 last:border-0"
-                      >
-                        <span className="font-museo text-small font-bold text-primary">
-                          {slot.time}
-                        </span>
-                        <span className="text-small">{slot.title}</span>
-                      </div>
-                    ))}
-                  </div>
+                {nextSlots[0] && (
+                  <p className="text-small">
+                    Próxima emisión:{" "}
+                    <span className="font-semibold tabular-nums text-primary">{nextSlots[0].time}</span>{" "}
+                    · {nextSlots[0].title}
+                  </p>
                 )}
               </div>
+            )}
+
+            {/* Qué se emite ahora y qué viene después */}
+            {hasGuide && (
+              <aside className="surface flex flex-col p-5" aria-label="Parrilla del directo">
+                {isLive && current && (
+                  <div className="mb-4 border-b border-border pb-4">
+                    <span className="label-museo flex items-center gap-2 text-destructive">
+                      <span className="h-1.5 w-1.5 animate-pulse-soft rounded-full bg-destructive" />
+                      Ahora
+                    </span>
+                    <p className="mt-2 text-h4 font-semibold leading-snug">{current.title}</p>
+                    <p className="mt-1 text-small tabular-nums text-muted-foreground">
+                      Desde las {current.time}
+                      {current.category ? ` · ${current.category}` : ""}
+                    </p>
+                  </div>
+                )}
+
+                <span className="label-museo mb-2 flex items-center gap-2 text-primary">
+                  <Clock size={13} /> A continuación
+                </span>
+                {nextSlots.length > 0 ? (
+                  <ol className="divide-y divide-border">
+                    {nextSlots.map((slot, i) => (
+                      <li key={`${slot.time}-${i}`} className="flex items-baseline gap-4 py-2.5">
+                        <span className="w-12 shrink-0 text-small font-semibold tabular-nums text-primary">
+                          {slot.time}
+                        </span>
+                        <span className="min-w-0 text-small">{slot.title}</span>
+                      </li>
+                    ))}
+                  </ol>
+                ) : (
+                  <p className="py-2 text-small text-muted-foreground">
+                    No hay más emisiones programadas hoy.
+                  </p>
+                )}
+
+                <a
+                  href="#programacion"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document.getElementById("programacion")?.scrollIntoView({ behavior: "smooth" });
+                  }}
+                  className="mt-auto pt-4 text-small font-medium text-primary hover:underline"
+                >
+                  Ver parrilla completa
+                </a>
+              </aside>
             )}
           </div>
         </Reveal>

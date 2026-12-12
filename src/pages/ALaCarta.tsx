@@ -1,228 +1,191 @@
-import { useState, useEffect, useMemo, useRef, useCallback } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import {
+  CalendarOff,
+  Check,
+  ChevronLeft,
+  FileQuestion,
+  Film,
+  Link2,
+  Search,
+  X,
+} from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import VideoPlayer from "@/components/VideoPlayer";
-import { EmptyState } from "@/components/StateBlocks";
+import { EmptyState, ErrorState, MediaSkeleton } from "@/components/StateBlocks";
 import { Button } from "@/components/ui/button";
+import HeroBanner from "@/components/streaming/HeroBanner";
+import ContentRow from "@/components/streaming/ContentRow";
+import VideoCard, { EXPIRING_SOON_DAYS } from "@/components/streaming/VideoCard";
 import { trackContentView } from "@/lib/analytics";
+import { cn } from "@/lib/utils";
 import {
-  useVideos,
-  formatDuration,
-  formatDate,
-  isVideoExpired,
+  daysUntilExpiry,
   expiredMessageOf,
+  formatDate,
+  formatDuration,
+  isVideoExpired,
+  useVideos,
   visibleVideos,
   type Video,
 } from "@/hooks/useVideos";
-import { Play, ChevronLeft, ChevronRight, Info, Loader2, CalendarOff, FileQuestion } from "lucide-react";
 
-const VideoCard = ({ video, onOpen }: { video: Video; onOpen: (v: Video) => void }) => {
-  const duration = formatDuration(video.durationSeconds);
-  const expired = isVideoExpired(video);
-  return (
-    <button onClick={() => onOpen(video)} className="group text-left w-full">
-      <div className="relative aspect-video rounded-lg overflow-hidden bg-black border border-border transition-all duration-300 group-hover:shadow-2xl group-hover:shadow-primary/20">
-        {video.youtubeId ? (
-          <img
-            src={video.thumbnail ?? ""}
-            alt={video.title}
-            loading="lazy"
-            className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 ${expired ? "opacity-40 grayscale" : ""}`}
-          />
-        ) : (
-          <video
-            src={`${video.url}#t=1`}
-            preload="metadata"
-            muted
-            className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 ${expired ? "opacity-40 grayscale" : ""}`}
-          />
-        )}
-        <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-          <span className="w-14 h-14 rounded-full bg-primary text-primary-foreground flex items-center justify-center">
-            <Play size={24} className="ml-1" />
-          </span>
-        </div>
-        {duration && (
-          <span className="absolute bottom-2 right-2 bg-black/80 text-white text-xs font-medium px-1.5 py-0.5 rounded">
-            {duration}
-          </span>
-        )}
-        {expired ? (
-          <span className="absolute top-2 left-2 bg-destructive/90 text-white text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded">
-            Caducado
-          </span>
-        ) : (
-          video.category && (
-            <span className="absolute top-2 left-2 bg-primary/90 text-primary-foreground text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded">
-              {video.category}
-            </span>
-          )
-        )}
-      </div>
-      <p className="mt-2 text-sm font-medium text-foreground line-clamp-2 group-hover:text-primary transition-colors">
-        {video.title}
-      </p>
-      <p className="mt-1 text-xs text-muted-foreground">{formatDate(video.createdAt)}</p>
-    </button>
-  );
-};
+const norm = (s: string) =>
+  s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
-const CardSkeleton = () => (
-  <div>
-    <div className="aspect-video bg-muted rounded-lg animate-pulse" />
-    <div className="mt-2 h-4 w-4/5 bg-muted rounded animate-pulse" />
-    <div className="mt-1 h-3 w-1/3 bg-muted rounded animate-pulse" />
-  </div>
-);
-
-const HeroCarousel = ({ videos, onOpen }: { videos: Video[]; onOpen: (v: Video) => void }) => {
-  const [index, setIndex] = useState(0);
-  const count = videos.length;
-
-  useEffect(() => {
-    if (count <= 1) return;
-    const id = setInterval(() => setIndex((i) => (i + 1) % count), 7000);
-    return () => clearInterval(id);
-  }, [count]);
-
-  if (count === 0) return null;
-  const current = videos[index];
-  const bg = current.thumbnail ?? (current.url ? `${current.url}#t=1` : "");
-
-  return (
-    <section className="relative h-[60vh] min-h-[420px] w-full overflow-hidden">
-      {current.youtubeId ? (
-        <img
-          src={current.thumbnail ?? ""}
-          alt={current.title}
-          className="absolute inset-0 w-full h-full object-cover"
-        />
-      ) : (
-        <video src={bg} muted preload="metadata" className="absolute inset-0 w-full h-full object-cover" />
-      )}
-      <div className="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-transparent" />
-      <div className="absolute inset-0 bg-gradient-to-r from-background/90 via-background/40 to-transparent" />
-
-      <div className="relative container mx-auto px-4 h-full flex flex-col justify-end pb-16 md:pb-20 max-w-3xl animate-fade-in-up" key={current.id}>
-        {current.category && (
-          <span className="text-primary font-bold uppercase tracking-widest text-xs md:text-sm mb-3">
-            {current.category}
-          </span>
-        )}
-        <h1 className="text-3xl md:text-5xl lg:text-6xl font-display leading-none mb-3">
-          {current.title}
-        </h1>
-        {current.description && (
-          <p className="text-muted-foreground text-sm md:text-base mb-6 line-clamp-2 max-w-xl">
-            {current.description}
-          </p>
-        )}
-        <div className="flex gap-3">
-          <button
-            onClick={() => onOpen(current)}
-            className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded font-semibold hover:bg-primary/90 transition-colors"
-          >
-            <Play size={18} className="fill-current" /> Ver ahora
-          </button>
-          <button
-            onClick={() => onOpen(current)}
-            className="inline-flex items-center gap-2 border border-border text-foreground px-6 py-3 rounded font-semibold hover:bg-muted transition-colors"
-          >
-            <Info size={18} /> Info
-          </button>
-        </div>
-      </div>
-
-      {count > 1 && (
-        <div className="absolute bottom-6 right-6 flex gap-2">
-          {videos.map((v, i) => (
-            <button
-              key={v.id}
-              onClick={() => setIndex(i)}
-              aria-label={`Ir al destacado ${i + 1}`}
-              className={`h-2 rounded-full transition-all ${
-                i === index ? "w-6 bg-primary" : "w-2 bg-foreground/40 hover:bg-foreground/70"
-              }`}
-            />
-          ))}
-        </div>
-      )}
-    </section>
-  );
-};
-
-const ContentRow = ({
-  title,
-  videos,
+/* -------------------------------------------------------------------------- */
+/* Vista de reproducción                                                       */
+/* -------------------------------------------------------------------------- */
+const WatchView = ({
+  video,
+  related,
   onOpen,
+  onBack,
 }: {
-  title: string;
-  videos: Video[];
+  video: Video;
+  related: Video[];
   onOpen: (v: Video) => void;
+  onBack: () => void;
 }) => {
-  const scroller = useRef<HTMLDivElement>(null);
+  const [copied, setCopied] = useState(false);
+  const duration = formatDuration(video.durationSeconds);
+  const left = daysUntilExpiry(video);
+  const expiringSoon = left !== null && left >= 0 && left <= EXPIRING_SOON_DAYS;
 
-  const scroll = (dir: 1 | -1) => {
-    const el = scroller.current;
-    if (!el) return;
-    el.scrollBy({ left: dir * el.clientWidth * 0.85, behavior: "smooth" });
+  const share = async () => {
+    const url = window.location.href;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: video.title, url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* el usuario canceló el diálogo de compartir */
+    }
   };
 
-  if (videos.length === 0) return null;
-
   return (
-    <section className="mb-10">
-      <div className="container mx-auto px-4 flex items-center justify-between mb-3">
-        <h2 className="text-xl md:text-2xl font-display">{title}</h2>
-        <div className="hidden md:flex gap-2">
-          <button
-            onClick={() => scroll(-1)}
-            aria-label="Anterior"
-            className="w-9 h-9 rounded-full bg-muted hover:bg-primary hover:text-primary-foreground transition-colors flex items-center justify-center"
-          >
-            <ChevronLeft size={18} />
-          </button>
-          <button
-            onClick={() => scroll(1)}
-            aria-label="Siguiente"
-            className="w-9 h-9 rounded-full bg-muted hover:bg-primary hover:text-primary-foreground transition-colors flex items-center justify-center"
-          >
-            <ChevronRight size={18} />
-          </button>
+    <main className="pb-16 pt-28 md:pt-32">
+      <div className="shell">
+        <button
+          type="button"
+          onClick={onBack}
+          className="mb-4 inline-flex items-center gap-1 text-small text-muted-foreground transition-colors hover:text-primary"
+        >
+          <ChevronLeft size={18} /> A la carta
+        </button>
+
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_26rem]">
+          <div>
+            <div className="media-frame aspect-video w-full !transform-none bg-black shadow-float">
+              <VideoPlayer
+                key={video.id}
+                src={video.url}
+                youtubeId={video.youtubeId}
+                subtitlesUrl={video.subtitlesUrl}
+                title={video.title}
+                progressKey={video.id}
+                nextUp={
+                  related[0]
+                    ? {
+                        title: related[0].title,
+                        thumbnail: related[0].thumbnail,
+                        onPlay: () => onOpen(related[0]),
+                      }
+                    : undefined
+                }
+                autoPlay
+              />
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-start justify-between gap-4">
+              <div className="min-w-0">
+                {video.category && <span className="badge-cat mb-3">{video.category}</span>}
+                <h1 className="text-h2 font-semibold md:text-h2-lg">{video.title}</h1>
+                <p className="mt-2 text-small text-muted-foreground">
+                  {formatDate(video.createdAt)}
+                  {duration ? ` · ${duration}` : ""}
+                  {expiringSoon && (
+                    <span className="text-primary">
+                      {" · "}
+                      {left === 0 ? "Último día disponible" : `Disponible ${left} días más`}
+                    </span>
+                  )}
+                </p>
+              </div>
+              <Button variant="outline" onClick={share}>
+                {copied ? <Check /> : <Link2 />}
+                {copied ? "Enlace copiado" : "Compartir"}
+              </Button>
+            </div>
+
+            {video.description && (
+              <p className="prose-museo mt-6 whitespace-pre-line text-foreground/80">
+                {video.description}
+              </p>
+            )}
+          </div>
+
+          {related.length > 0 && (
+            <aside aria-label="Más vídeos" className="lg:pt-0">
+              <h2 className="mb-3 text-h4 font-semibold">A continuación</h2>
+              <div className="flex flex-col gap-1">
+                {related.map((v) => (
+                  <VideoCard key={v.id} video={v} onOpen={onOpen} compact />
+                ))}
+              </div>
+            </aside>
+          )}
         </div>
       </div>
-      <div
-        ref={scroller}
-        className="flex gap-4 overflow-x-auto scroll-smooth px-4 container mx-auto snap-x snap-mandatory [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
-      >
-        {videos.map((video) => (
-          <div
-            key={video.id}
-            className="snap-start shrink-0 w-[70%] sm:w-[45%] md:w-[31%] lg:w-[23%]"
-          >
-            <VideoCard video={video} onOpen={onOpen} />
-          </div>
-        ))}
-      </div>
-    </section>
+    </main>
   );
 };
 
+/* -------------------------------------------------------------------------- */
+/* Página                                                                      */
+/* -------------------------------------------------------------------------- */
 const ALaCarta = () => {
-  const { videos, loading } = useVideos();
+  const { videos, loading, error, reload } = useVideos();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  /* El vídeo abierto se deriva SIEMPRE de la URL, así que en cuanto la lista
-     termina de cargar (entrada directa por enlace) se resuelve solo. */
   const requestedId = searchParams.get("v");
+  const category = searchParams.get("cat");
+  const query = searchParams.get("q") ?? "";
+  const [draft, setDraft] = useState(query);
+
+  /* Actualiza uno o varios parámetros de la URL sin perder el resto */
+  const patchParams = useCallback(
+    (patch: Record<string, string | null>, replace = false) => {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          Object.entries(patch).forEach(([k, v]) => (v ? next.set(k, v) : next.delete(k)));
+          return next;
+        },
+        { replace },
+      );
+    },
+    [setSearchParams],
+  );
+
+  /* La búsqueda se escribe en la URL con un pequeño retardo */
+  useEffect(() => {
+    if (draft === query) return;
+    const id = setTimeout(() => patchParams({ q: draft.trim() || null }, true), 250);
+    return () => clearTimeout(id);
+  }, [draft, query, patchParams]);
+
   const selected = useMemo(
     () => (requestedId ? videos.find((v) => v.id === requestedId) ?? null : null),
     [requestedId, videos],
   );
-
   const resolvingDirectLink = !!requestedId && loading;
-  const notFound = !!requestedId && !loading && !selected;
+  const notFound = !!requestedId && !loading && !error && !selected;
   const expired = !!selected && isVideoExpired(selected);
 
   useEffect(() => {
@@ -230,7 +193,6 @@ const ALaCarta = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected?.id, expired]);
 
-  /* Catálogo público: sin los caducados marcados como ocultos */
   const publicVideos = useMemo(() => visibleVideos(videos), [videos]);
 
   const recent = useMemo(
@@ -241,11 +203,12 @@ const ALaCarta = () => {
     [publicVideos],
   );
 
+  const playable = useMemo(() => recent.filter((v) => !isVideoExpired(v)), [recent]);
+
   const heroVideos = useMemo(() => {
-    const playable = recent.filter((v) => !isVideoExpired(v));
     const featured = playable.filter((v) => v.featured);
     return (featured.length ? featured : playable).slice(0, 5);
-  }, [recent]);
+  }, [playable]);
 
   const categories = useMemo(() => {
     const set = new Set<string>();
@@ -253,122 +216,252 @@ const ALaCarta = () => {
     return Array.from(set).sort((a, b) => a.localeCompare(b, "es"));
   }, [publicVideos]);
 
-  const openVideo = useCallback(
-    (video: Video) => {
-      setSearchParams({ v: video.id });
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    },
-    [setSearchParams],
+  const expiringSoon = useMemo(
+    () =>
+      playable
+        .filter((v) => {
+          const d = daysUntilExpiry(v);
+          return d !== null && d <= EXPIRING_SOON_DAYS;
+        })
+        .sort((a, b) => (daysUntilExpiry(a) ?? 0) - (daysUntilExpiry(b) ?? 0)),
+    [playable],
   );
 
-  const closeVideo = () => setSearchParams({});
+  const filtering = !!category || !!query.trim();
+  const filtered = useMemo(() => {
+    if (!filtering) return [];
+    const q = norm(query.trim());
+    return recent.filter((v) => {
+      if (category && v.category !== category) return false;
+      if (!q) return true;
+      return norm(`${v.title} ${v.description ?? ""} ${v.category ?? ""}`).includes(q);
+    });
+  }, [recent, category, query, filtering]);
+
+  const related = useMemo(() => {
+    if (!selected) return [];
+    const sameCat = playable.filter((v) => v.id !== selected.id && v.category === selected.category);
+    const rest = playable.filter((v) => v.id !== selected.id && v.category !== selected.category);
+    return [...sameCat, ...rest].slice(0, 10);
+  }, [playable, selected]);
+
+  const openVideo = useCallback(
+    (video: Video) => {
+      patchParams({ v: video.id });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+    [patchParams],
+  );
+  const closeVideo = () => patchParams({ v: null });
+  const clearFilters = () => {
+    setDraft("");
+    patchParams({ cat: null, q: null });
+  };
 
   const backButton = (
     <button
+      type="button"
       onClick={closeVideo}
-      className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary transition-colors mb-4"
+      className="mb-4 inline-flex items-center gap-1 text-small text-muted-foreground transition-colors hover:text-primary"
     >
-      <ChevronLeft size={18} /> Volver a A la Carta
+      <ChevronLeft size={18} /> A la carta
     </button>
   );
 
-  return (
-    <div className="min-h-screen bg-background">
-      <Navbar />
+  /* ----- Contenido principal según estado ---------------------------------- */
+  let content: React.ReactNode;
 
-      {resolvingDirectLink ? (
-        /* Entrada directa por ?v=ID mientras llega el catálogo */
-        <main className="pt-28 pb-16">
-          <section className="container mx-auto px-4">
-            <div className="aspect-video w-full rounded-xl overflow-hidden bg-muted animate-pulse flex items-center justify-center">
-              <span className="flex items-center gap-3 text-sm text-muted-foreground">
-                <Loader2 size={20} className="animate-spin text-primary" />
-                Cargando vídeo...
-              </span>
-            </div>
-            <div className="mt-6 h-7 w-2/3 bg-muted rounded animate-pulse" />
-            <div className="mt-3 h-4 w-1/4 bg-muted rounded animate-pulse" />
-          </section>
-        </main>
-      ) : notFound ? (
-        <main className="pt-28 pb-16">
-          <section className="container mx-auto px-4">
-            <EmptyState
-              icon={FileQuestion}
-              title="Vídeo no encontrado"
-              description="El enlace no es válido o el vídeo ya no está disponible en A la Carta."
-              action={<Button onClick={closeVideo}>Volver a A la Carta</Button>}
-            />
-          </section>
-        </main>
-      ) : expired && selected ? (
-        <main className="pt-28 pb-16">
-          <section className="container mx-auto px-4">
-            {backButton}
-            <EmptyState
-              icon={CalendarOff}
-              title="Contenido no disponible"
-              description={expiredMessageOf(selected)}
-              action={<Button onClick={closeVideo}>Volver a A la Carta</Button>}
-            />
-            <h1 className="text-2xl md:text-3xl font-display mt-6">{selected.title}</h1>
-          </section>
-        </main>
-      ) : selected ? (
-        <main className="pt-28 pb-16">
-          <section className="container mx-auto px-4">
-            {backButton}
-            <div className="aspect-video w-full bg-black rounded-xl overflow-hidden shadow-2xl">
-              <VideoPlayer
-                src={selected.url}
-                youtubeId={selected.youtubeId}
-                subtitlesUrl={selected.subtitlesUrl}
-                autoPlay
+  if (error) {
+    content = (
+      <main className="shell pb-16 pt-32">
+        <ErrorState onRetry={reload} />
+      </main>
+    );
+  } else if (resolvingDirectLink) {
+    content = (
+      <main className="shell pb-16 pt-32">
+        <div className="aspect-video w-full animate-pulse rounded-media bg-muted/60" />
+        <div className="mt-6 h-7 w-2/3 animate-pulse rounded bg-muted/60" />
+        <div className="mt-3 h-4 w-1/4 animate-pulse rounded bg-muted/40" />
+      </main>
+    );
+  } else if (notFound) {
+    content = (
+      <main className="shell pb-16 pt-32">
+        <EmptyState
+          icon={FileQuestion}
+          title="Vídeo no encontrado"
+          description="El enlace no es válido o el vídeo ya no está disponible en A la Carta."
+          action={<Button onClick={closeVideo}>Volver a A la Carta</Button>}
+        />
+      </main>
+    );
+  } else if (selected && expired) {
+    content = (
+      <main className="shell pb-16 pt-32">
+        {backButton}
+        <EmptyState
+          icon={CalendarOff}
+          title="Contenido no disponible"
+          description={expiredMessageOf(selected)}
+          action={<Button onClick={closeVideo}>Volver a A la Carta</Button>}
+        />
+        <h1 className="mt-6 text-h2 font-semibold">{selected.title}</h1>
+      </main>
+    );
+  } else if (selected) {
+    content = <WatchView video={selected} related={related} onOpen={openVideo} onBack={closeVideo} />;
+  } else if (loading) {
+    content = (
+      <main className="pb-16">
+        <div className="min-h-[460px] animate-pulse bg-muted/40 md:min-h-[72vh]" />
+        <div className="shell mt-10 grid grid-cols-2 gap-6 lg:grid-cols-4">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <MediaSkeleton key={i} />
+          ))}
+        </div>
+      </main>
+    );
+  } else if (publicVideos.length === 0) {
+    content = (
+      <main className="shell pb-16 pt-32">
+        <h1 className="mb-6 text-h1 md:text-h1-lg">A la carta</h1>
+        <EmptyState
+          icon={Film}
+          title="Todavía no hay vídeos"
+          description="Estamos preparando el catálogo. Vuelve en unos días."
+        />
+      </main>
+    );
+  } else {
+    content = (
+      <main className="pb-16">
+        {!filtering && <HeroBanner videos={heroVideos} onOpen={openVideo} />}
+
+        {/* Barra de búsqueda y categorías, fija bajo la cabecera */}
+        <div
+          className={cn(
+            "sticky top-20 z-30 border-b border-border bg-background/90 backdrop-blur-xl md:top-24",
+            filtering ? "mt-24 md:mt-28" : "",
+          )}
+        >
+          <div className="shell flex flex-col gap-3 py-3 md:flex-row md:items-center">
+            <div className="relative w-full md:max-w-xs">
+              <Search
+                size={16}
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
               />
+              <input
+                type="search"
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                placeholder="Buscar programas y vídeos"
+                aria-label="Buscar en A la Carta"
+                className="h-10 w-full rounded-lg border border-border bg-card pl-9 pr-9 text-small outline-none transition-colors placeholder:text-muted-foreground focus:border-primary/60"
+              />
+              {draft && (
+                <button
+                  type="button"
+                  onClick={() => setDraft("")}
+                  aria-label="Borrar búsqueda"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground"
+                >
+                  <X size={14} />
+                </button>
+              )}
             </div>
-            <h1 className="text-2xl md:text-3xl font-display mt-6">{selected.title}</h1>
-            <p className="text-sm text-muted-foreground mt-2">
-              {selected.category ? `${selected.category} · ` : ""}
-              {formatDate(selected.createdAt)}
-            </p>
-            {selected.description && (
-              <p className="text-muted-foreground mt-4 max-w-3xl whitespace-pre-line">
-                {selected.description}
-              </p>
-            )}
-          </section>
-        </main>
-      ) : loading ? (
-        <main className="pt-28 pb-16 container mx-auto px-4">
-          <div className="h-[40vh] bg-muted rounded-xl animate-pulse mb-10" />
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-            {Array.from({ length: 8 }).map((_, i) => (
-              <CardSkeleton key={i} />
-            ))}
+
+            <div
+              className="-mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              role="tablist"
+              aria-label="Categorías"
+            >
+              {[null, ...categories].map((cat) => {
+                const active = (cat ?? null) === (category ?? null);
+                return (
+                  <button
+                    key={cat ?? "todos"}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => patchParams({ cat })}
+                    className={cn(
+                      "h-9 shrink-0 rounded-full border px-4 text-small font-medium transition-colors duration-200 ease-brand",
+                      active
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground",
+                    )}
+                  >
+                    {cat ?? "Todo"}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </main>
-      ) : publicVideos.length === 0 ? (
-        <main className="pt-28 pb-16 container mx-auto px-4">
-          <h1 className="text-4xl md:text-6xl font-display mb-4">A LA CARTA</h1>
-          <p className="text-muted-foreground">Todavía no hay vídeos disponibles.</p>
-        </main>
-      ) : (
-        <main className="pb-16">
-          <HeroCarousel videos={heroVideos} onOpen={openVideo} />
-          <div className="pt-10">
-            <ContentRow title="Últimos vídeos" videos={recent} onOpen={openVideo} />
-            {categories.map((cat) => (
+        </div>
+
+        <div className="pt-8">
+          {filtering ? (
+            <section className="shell" aria-live="polite">
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-h4 font-semibold md:text-h2">
+                  {category ?? "Resultados"}
+                  <span className="ml-2 text-small font-normal text-muted-foreground">
+                    {filtered.length} {filtered.length === 1 ? "vídeo" : "vídeos"}
+                    {query.trim() && ` para “${query.trim()}”`}
+                  </span>
+                </h2>
+                <Button variant="ghost" size="sm" onClick={clearFilters}>
+                  <X /> Quitar filtros
+                </Button>
+              </div>
+              {filtered.length === 0 ? (
+                <EmptyState
+                  icon={Search}
+                  title="Sin resultados"
+                  description="Prueba con otra palabra o elige otra categoría."
+                  action={<Button onClick={clearFilters}>Ver todo el catálogo</Button>}
+                />
+              ) : (
+                <div className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                  {filtered.map((v) => (
+                    <VideoCard key={v.id} video={v} onOpen={openVideo} />
+                  ))}
+                </div>
+              )}
+            </section>
+          ) : (
+            <>
+              <ContentRow title="Novedades" videos={recent.slice(0, 12)} onOpen={openVideo} />
               <ContentRow
-                key={cat}
-                title={cat}
-                videos={recent.filter((v) => v.category === cat)}
+                title="Últimos días disponibles"
+                subtitle="Contenidos que dejarán de estar en A la Carta muy pronto"
+                videos={expiringSoon}
                 onOpen={openVideo}
               />
-            ))}
-          </div>
-        </main>
-      )}
+              {categories.map((cat) => (
+                <ContentRow
+                  key={cat}
+                  title={cat}
+                  videos={recent.filter((v) => v.category === cat)}
+                  onOpen={openVideo}
+                  onSeeAll={() => {
+                    patchParams({ cat });
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }}
+                />
+              ))}
+            </>
+          )}
+        </div>
+      </main>
+    );
+  }
 
+  return (
+    <div className="min-h-screen">
+      <Navbar />
+      {content}
       <Footer />
     </div>
   );

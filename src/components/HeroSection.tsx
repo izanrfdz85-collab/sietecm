@@ -5,6 +5,7 @@ import heroBg from "@/assets/hero-bg.jpg";
 import { Button } from "@/components/ui/button";
 import { useHeroSlides, type HeroSlide } from "@/hooks/useHeroSlides";
 import { cn } from "@/lib/utils";
+import { useSiteSettings } from "@/hooks/useSiteSettings";
 
 /** Destacado por defecto mientras no se haya creado ninguno en el panel. */
 const FALLBACK: HeroSlide = {
@@ -26,6 +27,8 @@ const FALLBACK: HeroSlide = {
 const HeroSection = () => {
   const navigate = useNavigate();
   const { slides, loading } = useHeroSlides();
+  const { settings } = useSiteSettings();
+  const isLive = settings.live.isLive;
   const [index, setIndex] = useState(0);
 
   const list = slides.length > 0 ? slides : [FALLBACK];
@@ -78,6 +81,16 @@ const HeroSection = () => {
             <span className="label-museo text-foreground/75">LaSiete · Canal 07</span>
           </div>
 
+          {isLive && (
+            <button
+              type="button"
+              onClick={() => document.getElementById("envivo")?.scrollIntoView({ behavior: "smooth" })}
+              className="badge-live mb-5 cursor-pointer transition-colors hover:bg-destructive/25"
+            >
+              <span className="h-1.5 w-1.5 animate-pulse-soft rounded-full bg-destructive" />
+              En directo ahora · Ver
+            </button>
+          )}
           {slide.badge && (
             <span className="label-museo mb-3 block text-primary">{slide.badge}</span>
           )}

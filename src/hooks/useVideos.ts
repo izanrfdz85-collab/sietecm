@@ -75,16 +75,31 @@ export const useVideos = () => {
       return;
     }
 
+    /* Firmamos TODAS las URLs en dos llamadas en lote (vídeos + subtítulos)
+       en vez de una petición por cada vídeo: el catálogo carga mucho más rápido. */
+    const SIGN_TTL = 60 * 60 * 6;
+    const signBatch = async (paths: string[]): Promise<Map<string, string>> => {
+      const map = new Map<string, string>();
+      const unique = Array.from(new Set(paths));
+      if (unique.length === 0) return map;
+      const { data: signed } = await supabase.storage
+        .from("videos")
+        .createSignedUrls(unique, SIGN_TTL);
+      signed?.forEach((item) => {
+        if (item.path && item.signedUrl) map.set(item.path, item.signedUrl);
+      });
+      return map;
+    };
+
+    const [videoUrls, subtitleUrls] = await Promise.all([
+      signBatch(
+        data.filter((r) => !r.youtube_id && r.storage_path).map((r) => r.storage_path as string),
+      ),
+      signBatch(data.filter((r) => r.subtitles_path).map((r) => r.subtitles_path as string)),
+    ]);
+
     const result: Video[] = [];
     for (const row of data) {
-      let subtitlesUrl: string | null = null;
-      if (row.subtitles_path) {
-        const { data: signedVtt } = await supabase.storage
-          .from("videos")
-          .createSignedUrl(row.subtitles_path, 60 * 60 * 6);
-        subtitlesUrl = signedVtt?.signedUrl ?? null;
-      }
-
       const base = {
         id: row.id,
         title: row.title,
@@ -100,7 +115,7 @@ export const useVideos = () => {
           | "hidden"
           | "badge",
         subtitlesPath: row.subtitles_path ?? null,
-        subtitlesUrl,
+        subtitlesUrl: row.subtitles_path ? subtitleUrls.get(row.subtitles_path) ?? null : null,
       };
 
       if (row.youtube_id) {
@@ -112,18 +127,9 @@ export const useVideos = () => {
         });
         continue;
       }
-      if (row.storage_path) {
-        const { data: signed } = await supabase.storage
-          .from("videos")
-          .createSignedUrl(row.storage_path, 60 * 60 * 6);
-        if (signed?.signedUrl) {
-          result.push({
-            ...base,
-            url: signed.signedUrl,
-            youtubeId: null,
-            thumbnail: null,
-          });
-        }
+      const url = row.storage_path ? videoUrls.get(row.storage_path) : undefined;
+      if (url) {
+        result.push({ ...base, url, youtubeId: null, thumbnail: null });
       }
     }
     setVideos(result);
