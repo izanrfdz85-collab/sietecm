@@ -94,11 +94,11 @@ export default {
         "section-sm": "4rem",
       },
       fontFamily: {
-        brand: ["Manrope", "system-ui", "sans-serif"],
-        museo: ["Manrope", "system-ui", "sans-serif"],
+        brand: ["Clash Grotesk", "system-ui", "sans-serif"],
+        museo: ["Clash Grotesk", "system-ui", "sans-serif"],
         /* alias heredados para no romper clases existentes */
-        display: ["Manrope", "system-ui", "sans-serif"],
-        body: ["Manrope", "system-ui", "sans-serif"],
+        display: ["Clash Grotesk", "system-ui", "sans-serif"],
+        body: ["Clash Grotesk", "system-ui", "sans-serif"],
       },
       boxShadow: {
         card: "var(--shadow-card)",
