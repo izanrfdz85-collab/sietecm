@@ -19,6 +19,7 @@ import HeroBanner from "@/components/streaming/HeroBanner";
 import ContentRow from "@/components/streaming/ContentRow";
 import VideoCard, { EXPIRING_SOON_DAYS } from "@/components/streaming/VideoCard";
 import Thumb from "@/components/streaming/Thumb";
+import LiquidGlass from "@/components/liquid-glass/LiquidGlass";
 import { trackContentView } from "@/lib/analytics";
 import { readAllProgress } from "@/lib/watchProgress";
 import { cn } from "@/lib/utils";
@@ -386,11 +387,17 @@ const ALaCarta = () => {
         {/* Barra de búsqueda y categorías, fija bajo la cabecera */}
         <div
           className={cn(
-            "sticky top-20 z-30 border-b border-border bg-background/90 backdrop-blur-xl md:top-24",
+            "pointer-events-none sticky top-20 z-30 flex justify-center px-3 py-3 md:top-24 md:px-6",
             filtering ? "mt-24 md:mt-28" : "",
           )}
         >
-          <div className="shell flex flex-col gap-3 py-3 md:flex-row md:items-center">
+          <LiquidGlass
+            className="pointer-events-auto w-full max-w-[84rem]"
+            padding="8px 12px"
+            cornerRadius={28}
+            displacementScale={35}
+          >
+          <div className="flex w-full min-w-0 flex-col gap-3 md:flex-row md:items-center">
             <div className="relative w-full md:max-w-xs">
               <Search
                 size={16}
@@ -402,7 +409,7 @@ const ALaCarta = () => {
                 onChange={(e) => setDraft(e.target.value)}
                 placeholder="Buscar programas y vídeos"
                 aria-label="Buscar en A la Carta"
-                className="h-10 w-full rounded-lg border border-border bg-card pl-9 pr-9 text-small outline-none transition-colors placeholder:text-muted-foreground focus:border-primary/60"
+                className="h-10 w-full rounded-full border border-white/15 bg-black/25 pl-9 pr-9 text-small text-foreground outline-none transition-colors placeholder:text-foreground/55 focus:border-primary/70"
               />
               {draft && (
                 <button
@@ -417,7 +424,7 @@ const ALaCarta = () => {
             </div>
 
             <div
-              className="-mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              className="flex min-w-0 gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               role="tablist"
               aria-label="Categorías"
             >
@@ -434,7 +441,7 @@ const ALaCarta = () => {
                       "h-9 shrink-0 rounded-full border px-4 text-small font-medium transition-colors duration-200 ease-brand",
                       active
                         ? "border-primary bg-primary text-primary-foreground"
-                        : "border-border bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground",
+                        : "border-white/15 bg-white/10 text-foreground/80 hover:border-white/35 hover:text-foreground",
                     )}
                   >
                     {cat ?? "Todo"}
@@ -443,9 +450,10 @@ const ALaCarta = () => {
               })}
             </div>
           </div>
+          </LiquidGlass>
         </div>
 
-        <div className="pt-8">
+        <div className="pt-4">
           {filtering ? (
             <section className="shell" aria-live="polite">
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3">

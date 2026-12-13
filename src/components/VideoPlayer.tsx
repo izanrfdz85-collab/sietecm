@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   Captions,
   Controls,
@@ -9,6 +10,7 @@ import {
   TimeSlider,
   Track,
   VolumeSlider,
+  useMediaPlayer,
   useMediaRemote,
   useMediaState,
   type MediaPlayerInstance,
@@ -37,6 +39,7 @@ import {
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import LiquidGlass from "@/components/liquid-glass/LiquidGlass";
 import { readProgress, writeProgress } from "@/lib/watchProgress";
 
 /* -------------------------------------------------------------------------- */
@@ -312,9 +315,13 @@ const SettingsMenu = () => {
   const autoQuality = useMediaState("autoQuality");
   const rate = useMediaState("playbackRate");
   const remote = useMediaRemote();
+  const player = useMediaPlayer();
+  const controlsVisible = useMediaState("controlsVisible");
   const [open, setOpen] = useState(false);
   const [page, setPage] = useState<Page>("main");
   const wrapper = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const host = player?.el ?? null;
 
   const hasQualities = !!qualities && qualities.length > 1;
   const close = useCallback(() => {
@@ -325,7 +332,8 @@ const SettingsMenu = () => {
   useEffect(() => {
     if (!open) return;
     const onPointerDown = (e: PointerEvent) => {
-      if (!wrapper.current?.contains(e.target as Node)) close();
+      const target = e.target as Node;
+      if (!wrapper.current?.contains(target) && !menuRef.current?.contains(target)) close();
     };
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -340,6 +348,10 @@ const SettingsMenu = () => {
       document.removeEventListener("keydown", onKeyDown, true);
     };
   }, [open, close]);
+
+  useEffect(() => {
+    if (!controlsVisible) close();
+  }, [controlsVisible, close]);
 
   const qualityLabel = autoQuality ? "Auto" : quality?.height ? `${quality.height}p` : "Auto";
 
@@ -359,10 +371,13 @@ const SettingsMenu = () => {
         />
       </button>
 
-      {open && (
+      {open &&
+        host &&
+        createPortal(
         <div
+          ref={menuRef}
           role="menu"
-          className="absolute bottom-14 right-0 z-30 w-60 overflow-hidden rounded-xl border border-white/10 bg-neutral-950/95 p-1.5 shadow-2xl backdrop-blur-xl"
+          className="absolute bottom-28 right-3 z-40 w-60 overflow-hidden rounded-xl border border-white/10 bg-neutral-950/95 p-1.5 shadow-2xl backdrop-blur-xl sm:right-[max(1.5rem,calc((100%-60rem)/2+0.75rem))]"
         >
           {page === "main" && (
             <>
@@ -436,7 +451,7 @@ const SettingsMenu = () => {
             </>
           )}
         </div>
-      )}
+      , host)}
     </div>
   );
 };
@@ -764,28 +779,37 @@ const VideoPlayer = ({
           </span>
         </Controls.Group>
 
-        {/* Barra inferior */}
-        <Controls.Group className="pointer-events-auto bg-gradient-to-t from-black/85 via-black/55 to-transparent px-3 pb-2 pt-10 sm:px-4">
-          <ProgressBar />
-          <div className="flex items-center">
-            <div className="[@media(pointer:coarse)]:hidden">
-              <PlayPauseButton />
-            </div>
-            <div className="hidden sm:block [@media(pointer:coarse)]:hidden">
-              <SkipButton seconds={-10} />
-            </div>
-            <div className="hidden sm:block [@media(pointer:coarse)]:hidden">
-              <SkipButton seconds={10} />
-            </div>
-            <VolumeControls />
-            <Clock />
-            <div className="ml-auto flex items-center">
-              <CaptionsButton />
-              <SettingsMenu />
-              <PipButton />
-              <FullscreenButton />
-            </div>
+        {/* Barra inferior: progreso y botonera flotante de cristal */}
+        <Controls.Group className="pointer-events-none flex flex-col items-center gap-1 bg-gradient-to-t from-black/70 via-black/30 to-transparent px-3 pb-3 pt-14 sm:pb-5">
+          <div className="pointer-events-auto w-[min(100%,60rem)]">
+            <ProgressBar />
           </div>
+          <LiquidGlass
+            className="pointer-events-auto w-[min(100%,60rem)]"
+            padding="2px 8px"
+            cornerRadius={999}
+            displacementScale={40}
+          >
+            <div className="flex w-full items-center">
+              <div className="[@media(pointer:coarse)]:hidden">
+                <PlayPauseButton />
+              </div>
+              <div className="hidden sm:block [@media(pointer:coarse)]:hidden">
+                <SkipButton seconds={-10} />
+              </div>
+              <div className="hidden sm:block [@media(pointer:coarse)]:hidden">
+                <SkipButton seconds={10} />
+              </div>
+              <VolumeControls />
+              <Clock />
+              <div className="ml-auto flex items-center">
+                <CaptionsButton />
+                <SettingsMenu />
+                <PipButton />
+                <FullscreenButton />
+              </div>
+            </div>
+          </LiquidGlass>
         </Controls.Group>
       </Controls.Root>
     </MediaPlayer>

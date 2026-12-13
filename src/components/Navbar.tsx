@@ -3,6 +3,7 @@ import { Menu, X } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import defaultLogo from "@/assets/cuencastv-7-color.png.asset.json";
 import AccessibilityMenu from "@/components/AccessibilityMenu";
+import LiquidGlass from "@/components/liquid-glass/LiquidGlass";
 
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { useSignedAsset } from "@/hooks/useSignedAsset";
@@ -114,7 +115,7 @@ const Navbar = () => {
       <header className={cn(
           "fixed inset-x-0 top-0 z-[60] border-b transition-[background-color,border-color,backdrop-filter] duration-300 ease-brand",
           scrolled || open
-            ? "border-border bg-surface-deep/90 backdrop-blur-xl"
+            ? "border-white/10 bg-surface-deep/55 backdrop-blur-lg"
             : "border-transparent bg-gradient-to-b from-black/75 via-black/30 to-transparent",
         )}>
         <nav
@@ -136,7 +137,9 @@ const Navbar = () => {
             <span className="brand-title hidden text-h4 xl:block">{siteName}</span>
           </a>
 
-          <div className="hidden items-center gap-6 lg:flex">
+          <div className="hidden items-center gap-3 lg:flex">
+            <LiquidGlass padding="10px 26px" displacementScale={35}>
+              <div className="flex items-center gap-6">
             {navLinks.map((link) => (
               <a
                 key={link.label}
@@ -154,6 +157,8 @@ const Navbar = () => {
               )}
               </a>
             ))}
+              </div>
+            </LiquidGlass>
             <AccessibilityMenu />
           </div>
 
