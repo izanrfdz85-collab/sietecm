@@ -348,6 +348,16 @@
     .shell { padding-inline: 2rem; }
   }
 
+  /* Carrusel a sangre que arranca alineado con el contenido (.shell) */
+  .row-inset {
+    --inset: 1rem;
+    padding-inline: max(var(--inset), calc((100% - 88rem) / 2 + var(--inset)));
+    scroll-padding-inline: max(var(--inset), calc((100% - 88rem) / 2 + var(--inset)));
+  }
+  @media (min-width: 768px) {
+    .row-inset { --inset: 2rem; }
+  }
+
   /* ---- Fila de sección ----------------------------------------------- */
   .section-pad { padding-block: 4rem; }
 

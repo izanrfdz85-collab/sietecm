@@ -87,7 +87,7 @@ const ContentRow = ({ title, subtitle, videos, onOpen, onSeeAll, progressOf }: P
       <div
         ref={scroller}
         onScroll={update}
-        className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-4 py-4 md:px-8 xl:px-[max(2rem,calc((100vw-88rem)/2+2rem))] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth row-inset py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {videos.map((video) => (
           <div

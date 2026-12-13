@@ -245,6 +245,22 @@ const ALaCarta = () => {
     return Array.from(set).sort((a, b) => a.localeCompare(b, "es"));
   }, [publicVideos]);
 
+  /* Categorías de la más activa a la menos: las 3 primeras tienen fila, el resto baldosa */
+  const ROWS_SHOWN = 3;
+  const categoriesByActivity = useMemo(() => {
+    const latest = new Map<string, number>();
+    recent.forEach((v) => {
+      if (!v.category) return;
+      const t = new Date(v.createdAt).getTime();
+      if (t > (latest.get(v.category) ?? 0)) latest.set(v.category, t);
+    });
+    return Array.from(latest.entries())
+      .sort((a, b) => b[1] - a[1])
+      .map(([cat]) => cat);
+  }, [recent]);
+  const rowCategories = categoriesByActivity.slice(0, ROWS_SHOWN);
+  const moreCategories = categoriesByActivity.slice(ROWS_SHOWN);
+
   const expiringSoon = useMemo(
     () =>
       playable
@@ -475,7 +491,7 @@ const ALaCarta = () => {
                 onOpen={openVideo}
                 progressOf={progressOf}
               />
-              {categories.map((cat) => (
+              {rowCategories.map((cat) => (
                 <ContentRow
                   key={cat}
                   title={cat}
@@ -488,6 +504,42 @@ const ALaCarta = () => {
                   }}
                 />
               ))}
+
+              {moreCategories.length > 0 && (
+                <section className="shell mt-2" aria-label="Explorar por categoría">
+                  <h2 className="mb-4 text-h4 font-semibold md:text-h2">Explorar por categoría</h2>
+                  <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
+                    {moreCategories.map((cat) => {
+                      const inCat = recent.filter((v) => v.category === cat);
+                      return (
+                        <button
+                          key={cat}
+                          type="button"
+                          onClick={() => {
+                            patchParams({ cat });
+                            window.scrollTo({ top: 0, behavior: "smooth" });
+                          }}
+                          className="group relative aspect-video overflow-hidden rounded-xl bg-surface-deep text-left ring-1 ring-white/10 outline-none transition-all duration-300 ease-brand hover:ring-primary/60 focus-visible:ring-2 focus-visible:ring-primary"
+                        >
+                          <Thumb
+                            video={inCat[0]}
+                            className="opacity-70 transition-transform duration-500 ease-brand group-hover:scale-110"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/10" />
+                          <div className="absolute inset-x-0 bottom-0 p-3">
+                            <p className="line-clamp-2 text-small font-semibold leading-snug text-white md:text-body">
+                              {cat}
+                            </p>
+                            <p className="text-meta text-white/65">
+                              {inCat.length} {inCat.length === 1 ? "vídeo" : "vídeos"}
+                            </p>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </section>
+              )}
             </>
           )}
         </div>
