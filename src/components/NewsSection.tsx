@@ -1,14 +1,16 @@
 import { useEffect, useState } from "react";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Link } from "react-router-dom";
+import { ArrowUpRight, Newspaper } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { SectionHeading } from "@/components/StateBlocks";
+import { Reveal, SectionHeading } from "@/components/StateBlocks";
+import { formatNewsDate, useNews, type NewsItem } from "@/hooks/useNews";
+import { cn } from "@/lib/utils";
 
-interface Article {
+/* -------------------------------------------------------------------------- */
+/* Titulares externos: solo como alternativa cuando aún no hay noticias propias */
+/* -------------------------------------------------------------------------- */
+
+interface ExternalHeadline {
   title: string;
   url: string;
   image: string;
@@ -19,7 +21,6 @@ const PROXY_URLS = [
   (url: string) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`,
 ];
 const SOURCE_URL = "https://www.elcomercio.es/area-metropolitana-asturias/cuencas/";
-const REFRESH_INTERVAL = 5 * 60 * 60 * 1000; // 5 hours
 
 const fetchWithProxy = async (url: string): Promise<string> => {
   for (const makeUrl of PROXY_URLS) {
@@ -39,204 +40,211 @@ const fetchWithProxy = async (url: string): Promise<string> => {
   throw new Error("All proxies failed");
 };
 
-const parseArticles = (html: string): Article[] => {
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(html, "text/html");
-  const items: Article[] = [];
-  const links = doc.querySelectorAll("a[href*='elcomercio.es'], a[href*='/area-metropolitana-asturias/'], a[href*='/asturias/']");
+const parseHeadlines = (html: string): ExternalHeadline[] => {
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  const items: ExternalHeadline[] = [];
   const seen = new Set<string>();
-
-  links.forEach((link) => {
-    const href = link.getAttribute("href");
-    const img = link.querySelector("img");
-    const title = link.getAttribute("title") || link.textContent?.trim() || "";
-    if (!href || !title || title.length < 20 || seen.has(title)) return;
-    seen.add(title);
-    const imageSrc = img?.getAttribute("src") || "";
-    if (imageSrc && title) {
+  doc
+    .querySelectorAll(
+      "a[href*='elcomercio.es'], a[href*='/area-metropolitana-asturias/'], a[href*='/asturias/']",
+    )
+    .forEach((link) => {
+      const href = link.getAttribute("href");
+      const title = link.getAttribute("title") || link.textContent?.trim() || "";
+      const image = link.querySelector("img")?.getAttribute("src") || "";
+      if (!href || !image || title.length < 20 || seen.has(title)) return;
+      seen.add(title);
       items.push({
         title,
         url: href.startsWith("http") ? href : `https://www.elcomercio.es${href}`,
-        image: imageSrc,
+        image,
       });
-    }
-  });
-
+    });
   return items.slice(0, 6);
 };
 
-const parseArticleContent = (html: string): string => {
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(html, "text/html");
+/* -------------------------------------------------------------------------- */
+/* Piezas visuales                                                             */
+/* -------------------------------------------------------------------------- */
 
-  // Try to find main article body
-  const articleBody =
-    doc.querySelector(".article-body") ||
-    doc.querySelector(".body-text") ||
-    doc.querySelector("[itemprop='articleBody']") ||
-    doc.querySelector(".main-content") ||
-    doc.querySelector("article");
+const Cover = ({ item }: { item: NewsItem }) =>
+  item.coverUrl ? (
+    <img
+      src={item.coverUrl}
+      alt=""
+      loading="lazy"
+      className="h-full w-full object-cover transition-transform duration-500 ease-brand group-hover:scale-[1.04]"
+    />
+  ) : (
+    <div className="flex h-full w-full items-center justify-center bg-gradient-brand-soft">
+      <Newspaper className="text-primary/70" size={40} />
+    </div>
+  );
 
-  if (articleBody) {
-    // Remove ads, scripts, iframes, related articles
-    articleBody.querySelectorAll("script, iframe, .ad, .related, .share, nav, aside, .comments").forEach((el) => el.remove());
+const Meta = ({ item }: { item: NewsItem }) => (
+  <p className="text-meta text-muted-foreground">
+    {item.category ? `${item.category} · ` : ""}
+    {formatNewsDate(item.publishedAt)}
+  </p>
+);
 
-    // Extract paragraphs
-    const paragraphs = articleBody.querySelectorAll("p");
-    if (paragraphs.length > 0) {
-      return Array.from(paragraphs)
-        .map((p) => p.textContent?.trim())
-        .filter((t) => t && t.length > 20)
-        .join("\n\n");
-    }
-    return articleBody.textContent?.trim() || "";
-  }
+/** Noticia principal: imagen grande con el titular encima. */
+const LeadStory = ({ item }: { item: NewsItem }) => (
+  <Link
+    to={`/noticias/${item.slug}`}
+    className="media-frame group relative block aspect-[4/3] !transform-none sm:aspect-video lg:col-span-2 lg:row-span-2 lg:aspect-auto lg:min-h-[28rem]"
+  >
+    <div className="absolute inset-0">
+      <Cover item={item} />
+    </div>
+    <div className="absolute inset-0 bg-gradient-to-t from-surface-deep via-surface-deep/50 to-transparent" />
+    <div className="absolute inset-x-0 bottom-0 flex flex-col gap-3 p-5 md:p-8">
+      <span className="badge-cat w-fit">{item.category ?? "Destacada"}</span>
+      <h3 className="text-h2 font-semibold leading-tight transition-colors duration-200 ease-brand group-hover:text-primary md:text-h2-lg">
+        {item.title}
+      </h3>
+      {item.excerpt && (
+        <p className="hidden max-w-2xl line-clamp-2 text-body text-foreground/75 md:block">{item.excerpt}</p>
+      )}
+      <p className="text-meta text-foreground/60">{formatNewsDate(item.publishedAt)}</p>
+    </div>
+  </Link>
+);
 
-  // Fallback: get all paragraphs from the page
-  const allP = doc.querySelectorAll("p");
-  return Array.from(allP)
-    .map((p) => p.textContent?.trim())
-    .filter((t) => t && t.length > 30)
-    .slice(0, 15)
-    .join("\n\n");
-};
+/** Noticia secundaria en horizontal. */
+const SideStory = ({ item }: { item: NewsItem }) => (
+  <Link
+    to={`/noticias/${item.slug}`}
+    className="group flex gap-4 rounded-xl border border-border bg-card p-3 transition-colors duration-200 ease-brand hover:border-primary/40"
+  >
+    <div className="relative aspect-[4/3] w-32 shrink-0 overflow-hidden rounded-lg sm:w-40">
+      <Cover item={item} />
+    </div>
+    <div className="flex min-w-0 flex-col justify-center gap-1.5">
+      <h3 className="line-clamp-3 text-small font-semibold leading-snug transition-colors group-hover:text-primary md:text-body">
+        {item.title}
+      </h3>
+      <Meta item={item} />
+    </div>
+  </Link>
+);
+
+const StoryCard = ({ item }: { item: NewsItem }) => (
+  <Link to={`/noticias/${item.slug}`} className="group block">
+    <div className="media-frame aspect-video">
+      <Cover item={item} />
+    </div>
+    <h3 className="mt-3 line-clamp-2 text-small font-semibold leading-snug transition-colors group-hover:text-primary md:text-body">
+      {item.title}
+    </h3>
+    <div className="mt-1">
+      <Meta item={item} />
+    </div>
+  </Link>
+);
+
+/* -------------------------------------------------------------------------- */
+/* Sección                                                                     */
+/* -------------------------------------------------------------------------- */
 
 const NewsSection = () => {
-  const [articles, setArticles] = useState<Article[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [selectedArticle, setSelectedArticle] = useState<Article | null>(null);
-  const [articleContent, setArticleContent] = useState<string>("");
-  const [loadingContent, setLoadingContent] = useState(false);
+  const { news, loading } = useNews();
+  const [external, setExternal] = useState<ExternalHeadline[]>([]);
+  const [externalLoading, setExternalLoading] = useState(false);
 
-  const fetchNews = async () => {
-    try {
-      const html = await fetchWithProxy(SOURCE_URL);
-      const parsed = parseArticles(html);
-      if (parsed.length > 0) setArticles(parsed);
-    } catch (err) {
-      console.error("Error fetching news:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const hasOwnNews = news.length > 0;
 
-  const openArticle = async (article: Article) => {
-    setSelectedArticle(article);
-    setLoadingContent(true);
-    setArticleContent("");
-    try {
-      const html = await fetchWithProxy(article.url);
-      const content = parseArticleContent(html);
-      setArticleContent(content || "No se pudo cargar el contenido del artículo.");
-    } catch {
-      setArticleContent("Error al cargar el artículo.");
-    } finally {
-      setLoadingContent(false);
-    }
-  };
-
+  /* Solo se consultan titulares externos si no hay noticias propias publicadas */
   useEffect(() => {
-    fetchNews();
-    const interval = setInterval(fetchNews, REFRESH_INTERVAL);
-    return () => clearInterval(interval);
-  }, []);
+    if (loading || hasOwnNews) return;
+    let cancelled = false;
+    setExternalLoading(true);
+    fetchWithProxy(SOURCE_URL)
+      .then((html) => !cancelled && setExternal(parseHeadlines(html)))
+      .catch(() => undefined)
+      .finally(() => !cancelled && setExternalLoading(false));
+    return () => {
+      cancelled = true;
+    };
+  }, [loading, hasOwnNews]);
+
+  const [lead, ...others] = news;
+  const side = others.slice(0, 2);
+  const bottom = others.slice(2, 5);
 
   return (
     <section id="noticias" className="section-pad">
       <div className="shell">
         <SectionHeading
           eyebrow="Actualidad de las Cuencas"
-          title="ÚLTIMAS NOTICIAS"
+          title="Últimas noticias"
           action={
-            <Button asChild variant="ghost">
-              <a href={SOURCE_URL} target="_blank" rel="noopener noreferrer">
-                Ver más en El Comercio →
-              </a>
-            </Button>
+            hasOwnNews ? (
+              <Button asChild variant="ghost">
+                <Link to="/noticias">Todas las noticias →</Link>
+              </Button>
+            ) : (
+              <Button asChild variant="ghost">
+                <a href={SOURCE_URL} target="_blank" rel="noopener noreferrer">
+                  Ver más en El Comercio →
+                </a>
+              </Button>
+            )
           }
         />
 
-      {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="rounded-lg bg-card animate-pulse">
-              <div className="aspect-video bg-muted" />
-              <div className="p-5 space-y-3">
-                <div className="h-3 bg-muted rounded w-1/4" />
-                <div className="h-4 bg-muted rounded w-3/4" />
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {articles.map((article) => (
-            <div
-              key={article.title}
-              onClick={() => openArticle(article)}
-              className="group cursor-pointer"
-            >
-              <div className="media-frame aspect-video">
-                <img
-                  src={article.image}
-                  alt={article.title}
-                  loading="lazy"
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-              </div>
-              <div className="px-1 pt-4">
-                <span className="badge-cat">Cuencas</span>
-                <h3 className="mt-3 text-h4 leading-snug transition-colors group-hover:text-primary line-clamp-3">
-                  {article.title}
-                </h3>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-
-      <Dialog open={!!selectedArticle} onOpenChange={(open) => !open && setSelectedArticle(null)}>
-        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="text-lg leading-snug">
-              {selectedArticle?.title}
-            </DialogTitle>
-          </DialogHeader>
-          {selectedArticle?.image && (
-            <img
-              src={selectedArticle.image}
-              alt={selectedArticle.title}
-              className="w-full rounded-lg aspect-video object-cover"
-            />
-          )}
-          {loadingContent ? (
-            <div className="space-y-3 animate-pulse">
-              <div className="h-4 bg-muted rounded w-full" />
-              <div className="h-4 bg-muted rounded w-5/6" />
-              <div className="h-4 bg-muted rounded w-4/6" />
-            </div>
-          ) : (
-            <div className="prose prose-sm dark:prose-invert max-w-none">
-              {articleContent.split("\n\n").map((paragraph, i) => (
-                <p key={i} className="text-muted-foreground leading-relaxed">
-                  {paragraph}
-                </p>
+        {loading || (!hasOwnNews && externalLoading) ? (
+          <div className="grid gap-6 lg:grid-cols-3">
+            <div className="aspect-video animate-pulse rounded-media bg-muted/50 lg:col-span-2 lg:row-span-2 lg:aspect-auto lg:min-h-[28rem]" />
+            <div className="h-28 animate-pulse rounded-xl bg-muted/40" />
+            <div className="h-28 animate-pulse rounded-xl bg-muted/40" />
+          </div>
+        ) : hasOwnNews ? (
+          <Reveal>
+            <div className="grid gap-6 lg:grid-cols-3">
+              <LeadStory item={lead} />
+              {side.map((item) => (
+                <SideStory key={item.id} item={item} />
               ))}
             </div>
-          )}
-          <p className="text-xs text-muted-foreground mt-4">
-            Fuente:{" "}
-            <a
-              href={selectedArticle?.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-primary hover:underline"
-            >
-              El Comercio
-            </a>
-          </p>
-        </DialogContent>
-      </Dialog>
+            {bottom.length > 0 && (
+              <div className={cn("mt-8 grid gap-6 sm:grid-cols-2", bottom.length > 2 && "lg:grid-cols-3")}>
+                {bottom.map((item) => (
+                  <StoryCard key={item.id} item={item} />
+                ))}
+              </div>
+            )}
+          </Reveal>
+        ) : external.length > 0 ? (
+          /* Alternativa: titulares con enlace a la fuente original, sin copiar el artículo */
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+            {external.slice(0, 3).map((article) => (
+              <a
+                key={article.url}
+                href={article.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group block"
+              >
+                <div className="media-frame aspect-video">
+                  <img
+                    src={article.image}
+                    alt=""
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-500 ease-brand group-hover:scale-[1.04]"
+                  />
+                </div>
+                <span className="badge-cat mt-4">El Comercio</span>
+                <h3 className="mt-3 line-clamp-3 text-h4 font-semibold leading-snug transition-colors group-hover:text-primary">
+                  {article.title}
+                  <ArrowUpRight size={16} className="ml-1 inline align-baseline opacity-60" />
+                </h3>
+              </a>
+            ))}
+          </div>
+        ) : (
+          <p className="text-muted-foreground">Muy pronto publicaremos aquí la actualidad de las Cuencas.</p>
+        )}
       </div>
     </section>
   );
