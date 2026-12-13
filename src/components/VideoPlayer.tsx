@@ -169,9 +169,9 @@ const VolumeControls = () => {
         className="relative hidden h-10 w-0 touch-none select-none items-center opacity-0 outline-none transition-all duration-200 ease-brand focus-within:w-24 focus-within:opacity-100 group-hover/vol:w-24 group-hover/vol:opacity-100 sm:flex"
       >
         <VolumeSlider.Track className="relative mx-2 h-1 w-full rounded-full bg-white/25">
-          <VolumeSlider.TrackFill className="absolute h-full rounded-full bg-white" />
+          <VolumeSlider.TrackFill className="absolute left-0 top-0 h-full w-[var(--slider-fill)] rounded-full bg-white" />
         </VolumeSlider.Track>
-        <VolumeSlider.Thumb className="absolute h-3 w-3 -translate-x-1/2 rounded-full bg-white shadow" />
+        <VolumeSlider.Thumb className="absolute left-[var(--slider-fill)] h-3 w-3 -translate-x-1/2 rounded-full bg-white shadow" />
       </VolumeSlider.Root>
     </div>
   );
@@ -250,15 +250,20 @@ const Clock = () => {
 const ProgressBar = () => (
   <TimeSlider.Root
     aria-label="Progreso del vídeo"
-    className="group/time relative flex h-5 w-full touch-none select-none items-center outline-none"
+    className="group/time relative flex h-6 w-full touch-none select-none items-center outline-none"
   >
-    <TimeSlider.Track className="relative h-1 w-full rounded-full bg-white/25 transition-[height] duration-150 ease-brand group-hover/time:h-1.5 group-data-[dragging]/time:h-1.5">
-      <TimeSlider.Progress className="absolute h-full rounded-full bg-white/35" />
-      <TimeSlider.TrackFill className="absolute h-full rounded-full bg-primary" />
+    <TimeSlider.Track className="relative h-1.5 w-full overflow-hidden rounded-full bg-white/25 transition-[height] duration-150 ease-brand group-hover/time:h-2 group-data-[dragging]/time:h-2">
+      {/* Lo ya cargado */}
+      <TimeSlider.Progress className="absolute left-0 top-0 h-full w-[var(--slider-progress)] rounded-full bg-white/35" />
+      {/* Lo ya visto, con el degradado de marca */}
+      <TimeSlider.TrackFill className="absolute left-0 top-0 h-full w-[var(--slider-fill)] rounded-full bg-gradient-brand" />
     </TimeSlider.Track>
-    <TimeSlider.Thumb className="absolute h-3.5 w-3.5 -translate-x-1/2 scale-0 rounded-full bg-primary shadow-glow ring-2 ring-white transition-transform duration-150 group-hover/time:scale-100 group-data-[dragging]/time:scale-110 group-focus-visible/time:scale-100" />
-    <TimeSlider.Preview className="pointer-events-none flex flex-col items-center opacity-0 transition-opacity duration-150 data-[visible]:opacity-100">
-      <TimeSlider.Value className="mb-2 rounded-md bg-black/85 px-2 py-1 text-[0.75rem] font-medium tabular-nums text-white" />
+    <TimeSlider.Thumb className="absolute left-[var(--slider-fill)] h-4 w-4 -translate-x-1/2 rounded-full bg-white shadow-glow ring-2 ring-primary transition-transform duration-150 [@media(hover:hover)]:scale-0 [@media(hover:hover)]:group-hover/time:scale-100 group-data-[dragging]/time:scale-110 group-focus-visible/time:scale-100" />
+    <TimeSlider.Preview
+      className="pointer-events-none flex flex-col items-center opacity-0 transition-opacity duration-150 data-[visible]:opacity-100"
+      offset={14}
+    >
+      <TimeSlider.Value className="rounded-md bg-black/85 px-2 py-1 text-[0.75rem] font-medium tabular-nums text-white" />
     </TimeSlider.Preview>
   </TimeSlider.Root>
 );
