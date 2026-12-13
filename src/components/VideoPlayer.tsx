@@ -37,6 +37,7 @@ import {
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { readProgress, writeProgress } from "@/lib/watchProgress";
 
 /* -------------------------------------------------------------------------- */
 /* API pública                                                                 */
@@ -74,26 +75,6 @@ const formatTime = (value: number) => {
   const s = Math.floor(value % 60);
   if (h > 0) return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
   return `${m}:${String(s).padStart(2, "0")}`;
-};
-
-/* Memoria de reproducción (por navegador). Falla en silencio si no hay storage. */
-const PROGRESS_PREFIX = "lasiete:progress:";
-const readProgress = (key: string): number | null => {
-  try {
-    const raw = window.localStorage.getItem(PROGRESS_PREFIX + key);
-    const n = raw ? Number(raw) : NaN;
-    return Number.isFinite(n) && n > 0 ? n : null;
-  } catch {
-    return null;
-  }
-};
-const writeProgress = (key: string, seconds: number | null) => {
-  try {
-    if (seconds === null) window.localStorage.removeItem(PROGRESS_PREFIX + key);
-    else window.localStorage.setItem(PROGRESS_PREFIX + key, String(Math.floor(seconds)));
-  } catch {
-    /* modo privado o storage lleno: no es crítico */
-  }
 };
 
 const iconBtn =

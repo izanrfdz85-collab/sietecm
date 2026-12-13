@@ -21,9 +21,11 @@ interface Props {
   /** Variante horizontal compacta (lista lateral del reproductor). */
   compact?: boolean;
   active?: boolean;
+  /** Fracción vista (0–1) para pintar la barra de "continuar viendo". */
+  progress?: number;
 }
 
-const VideoCard = ({ video, onOpen, compact = false, active = false }: Props) => {
+const VideoCard = ({ video, onOpen, compact = false, active = false, progress = 0 }: Props) => {
   const duration = formatDuration(video.durationSeconds);
   const expired = isVideoExpired(video);
   const left = daysUntilExpiry(video);
@@ -69,41 +71,50 @@ const VideoCard = ({ video, onOpen, compact = false, active = false }: Props) =>
   }
 
   return (
-    <button type="button" onClick={() => onOpen(video)} className="group block w-full text-left">
-      <div className="media-frame aspect-video">
-        <Thumb video={video} dim={expired} />
-        <div className="absolute inset-0 bg-gradient-to-t from-surface-deep/80 via-transparent to-transparent" />
+    <button
+      type="button"
+      onClick={() => onOpen(video)}
+      className="group relative block w-full rounded-xl text-left outline-none focus-visible:ring-2 focus-visible:ring-primary"
+    >
+      <div className="relative aspect-video overflow-hidden rounded-xl bg-surface-deep ring-1 ring-white/10 transition-all duration-300 ease-brand group-hover:z-10 group-hover:scale-[1.05] group-hover:shadow-float group-hover:ring-primary/60 group-focus-visible:scale-[1.05]">
+        <Thumb video={video} dim={expired} className="transition-transform duration-500 ease-brand group-hover:scale-110" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
 
-        {/* Botón play al pasar el ratón / foco por teclado */}
+        <div className="absolute left-2.5 top-2.5 z-10 flex gap-1.5">{badge}</div>
+
+        {/* Play al pasar el ratón */}
         <div className="absolute inset-0 z-10 flex items-center justify-center opacity-0 transition-opacity duration-200 ease-brand group-hover:opacity-100 group-focus-visible:opacity-100">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-glow">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/90 text-black shadow-lg backdrop-blur">
             <Play size={20} className="ml-0.5 fill-current" />
           </span>
         </div>
 
-        <div className="absolute left-2.5 top-2.5 z-10 flex gap-1.5">{badge}</div>
+        {/* Título dentro de la imagen */}
+        <div className="absolute inset-x-0 bottom-0 z-10 p-3">
+          <h3 className="line-clamp-2 text-small font-semibold leading-snug text-white [text-shadow:0_1px_8px_rgb(0_0_0/0.6)]">
+            {video.title}
+          </h3>
+          <p className="mt-1 flex items-center gap-2 text-meta text-white/70">
+            {video.category && <span className="truncate">{video.category}</span>}
+            {duration && <span className="shrink-0 tabular-nums">{duration}</span>}
+            {expiringSoon && (
+              <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-primary">
+                <Clock size={11} />
+                {left === 0 ? "Último día" : `${left} d`}
+              </span>
+            )}
+          </p>
+        </div>
 
-        {duration && (
-          <span className="absolute bottom-2.5 right-2.5 z-10 rounded-md bg-surface-deep/85 px-1.5 py-0.5 text-meta font-semibold tabular-nums">
-            {duration}
-          </span>
-        )}
-
-        {expiringSoon && (
-          <span className="absolute bottom-2.5 left-2.5 z-10 inline-flex items-center gap-1 rounded-md bg-surface-deep/85 px-1.5 py-0.5 text-meta font-semibold text-primary">
-            <Clock size={12} />
-            {left === 0 ? "Último día" : `${left} d`}
-          </span>
+        {progress > 0 && (
+          <div className="absolute inset-x-0 bottom-0 z-20 h-1 bg-white/25">
+            <div
+              className="h-full bg-gradient-brand"
+              style={{ width: `${Math.min(100, Math.round(progress * 100))}%` }}
+            />
+          </div>
         )}
       </div>
-
-      <h3 className="mt-3 line-clamp-2 text-small font-semibold leading-snug transition-colors duration-200 ease-brand group-hover:text-primary">
-        {video.title}
-      </h3>
-      <p className="mt-1 text-meta text-muted-foreground">
-        {video.category ? `${video.category} · ` : ""}
-        {formatDate(video.createdAt)}
-      </p>
     </button>
   );
 };

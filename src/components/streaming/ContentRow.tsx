@@ -10,10 +10,12 @@ interface Props {
   onOpen: (video: Video) => void;
   /** Si se indica, muestra "Ver todo" y filtra por esa categoría. */
   onSeeAll?: () => void;
+  /** Fracción vista (0–1) de cada vídeo, para la barra de progreso. */
+  progressOf?: (video: Video) => number;
 }
 
 /** Carrusel horizontal con flechas que solo aparecen si hay más contenido. */
-const ContentRow = ({ title, subtitle, videos, onOpen, onSeeAll }: Props) => {
+const ContentRow = ({ title, subtitle, videos, onOpen, onSeeAll, progressOf }: Props) => {
   const scroller = useRef<HTMLDivElement>(null);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(false);
@@ -43,7 +45,7 @@ const ContentRow = ({ title, subtitle, videos, onOpen, onSeeAll }: Props) => {
   if (videos.length === 0) return null;
 
   return (
-    <section className="mb-12" aria-label={title}>
+    <section className="mb-8 md:mb-10" aria-label={title}>
       <div className="shell mb-4 flex items-end justify-between gap-4">
         <div>
           <h2 className="text-h4 font-semibold md:text-h2">{title}</h2>
@@ -85,14 +87,14 @@ const ContentRow = ({ title, subtitle, videos, onOpen, onSeeAll }: Props) => {
       <div
         ref={scroller}
         onScroll={update}
-        className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-4 pb-2 md:px-8 xl:px-[max(2rem,calc((100vw-88rem)/2+2rem))] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-4 py-4 md:px-8 xl:px-[max(2rem,calc((100vw-88rem)/2+2rem))] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {videos.map((video) => (
           <div
             key={video.id}
             className="w-[72%] shrink-0 snap-start sm:w-[44%] md:w-[31%] lg:w-[23.5%] xl:w-[19%]"
           >
-            <VideoCard video={video} onOpen={onOpen} />
+            <VideoCard video={video} onOpen={onOpen} progress={progressOf?.(video) ?? 0} />
           </div>
         ))}
       </div>

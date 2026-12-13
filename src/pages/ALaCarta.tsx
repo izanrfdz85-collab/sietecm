@@ -18,7 +18,9 @@ import { Button } from "@/components/ui/button";
 import HeroBanner from "@/components/streaming/HeroBanner";
 import ContentRow from "@/components/streaming/ContentRow";
 import VideoCard, { EXPIRING_SOON_DAYS } from "@/components/streaming/VideoCard";
+import Thumb from "@/components/streaming/Thumb";
 import { trackContentView } from "@/lib/analytics";
+import { readAllProgress } from "@/lib/watchProgress";
 import { cn } from "@/lib/utils";
 import {
   daysUntilExpiry,
@@ -69,79 +71,82 @@ const WatchView = ({
   };
 
   return (
-    <main className="pb-16 pt-28 md:pt-32">
-      <div className="shell">
+    <main className="relative pb-16 pt-20 md:pt-24">
+      {/* Resplandor ambiental con los colores del propio vídeo */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[95vh] overflow-hidden">
+        <div className="absolute inset-0 scale-125 opacity-40 blur-3xl saturate-150">
+          <Thumb video={video} />
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-b from-background/20 via-background/70 to-background" />
+      </div>
+
+      {/* Escenario: el reproductor ocupa todo el ancho disponible */}
+      <div className="mx-auto w-full max-w-[1680px] sm:px-6 lg:px-10">
+        <div className="mx-auto aspect-video max-h-[78vh] w-full overflow-hidden bg-black shadow-float ring-1 ring-white/10 sm:rounded-2xl">
+          <VideoPlayer
+            key={video.id}
+            src={video.url}
+            youtubeId={video.youtubeId}
+            subtitlesUrl={video.subtitlesUrl}
+            title={video.title}
+            progressKey={video.id}
+            nextUp={
+              related[0]
+                ? {
+                    title: related[0].title,
+                    thumbnail: related[0].thumbnail,
+                    onPlay: () => onOpen(related[0]),
+                  }
+                : undefined
+            }
+            autoPlay
+          />
+        </div>
+      </div>
+
+      <div className="shell mt-8">
         <button
           type="button"
           onClick={onBack}
-          className="mb-4 inline-flex items-center gap-1 text-small text-muted-foreground transition-colors hover:text-primary"
+          className="mb-5 inline-flex items-center gap-1 text-small text-muted-foreground transition-colors hover:text-primary"
         >
           <ChevronLeft size={18} /> A la carta
         </button>
 
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_26rem]">
-          <div>
-            <div className="media-frame aspect-video w-full !transform-none bg-black shadow-float">
-              <VideoPlayer
-                key={video.id}
-                src={video.url}
-                youtubeId={video.youtubeId}
-                subtitlesUrl={video.subtitlesUrl}
-                title={video.title}
-                progressKey={video.id}
-                nextUp={
-                  related[0]
-                    ? {
-                        title: related[0].title,
-                        thumbnail: related[0].thumbnail,
-                        onPlay: () => onOpen(related[0]),
-                      }
-                    : undefined
-                }
-                autoPlay
-              />
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start">
+          <div className="min-w-0">
+            <div className="mb-3 flex flex-wrap items-center gap-2">
+              {video.category && <span className="badge-cat">{video.category}</span>}
+              {expiringSoon && (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 px-3 py-1 text-meta font-semibold text-primary">
+                  {left === 0 ? "Último día disponible" : `Disponible ${left} días más`}
+                </span>
+              )}
             </div>
-
-            <div className="mt-6 flex flex-wrap items-start justify-between gap-4">
-              <div className="min-w-0">
-                {video.category && <span className="badge-cat mb-3">{video.category}</span>}
-                <h1 className="text-h2 font-semibold md:text-h2-lg">{video.title}</h1>
-                <p className="mt-2 text-small text-muted-foreground">
-                  {formatDate(video.createdAt)}
-                  {duration ? ` · ${duration}` : ""}
-                  {expiringSoon && (
-                    <span className="text-primary">
-                      {" · "}
-                      {left === 0 ? "Último día disponible" : `Disponible ${left} días más`}
-                    </span>
-                  )}
-                </p>
-              </div>
-              <Button variant="outline" onClick={share}>
-                {copied ? <Check /> : <Link2 />}
-                {copied ? "Enlace copiado" : "Compartir"}
-              </Button>
-            </div>
-
+            <h1 className="text-h1 font-semibold md:text-h1-lg">{video.title}</h1>
+            <p className="mt-3 text-small text-muted-foreground">
+              {formatDate(video.createdAt)}
+              {duration ? ` · ${duration}` : ""}
+            </p>
             {video.description && (
-              <p className="prose-museo mt-6 whitespace-pre-line text-foreground/80">
+              <p className="prose-museo mt-5 max-w-3xl whitespace-pre-line text-foreground/80">
                 {video.description}
               </p>
             )}
           </div>
 
-          {related.length > 0 && (
-            <aside aria-label="Más vídeos" className="lg:pt-0">
-              <h2 className="mb-3 text-h4 font-semibold">A continuación</h2>
-              <div className="flex flex-col gap-1">
-                {related.map((v) => (
-                  <VideoCard key={v.id} video={v} onOpen={onOpen} compact />
-                ))}
-              </div>
-            </aside>
-          )}
+          <Button variant="outline" size="lg" onClick={share}>
+            {copied ? <Check /> : <Link2 />}
+            {copied ? "Enlace copiado" : "Compartir"}
+          </Button>
         </div>
       </div>
+
+      {related.length > 0 && (
+        <div className="mt-14">
+          <ContentRow title="Más como esto" videos={related} onOpen={onOpen} />
+        </div>
+      )}
     </main>
   );
 };
@@ -195,6 +200,21 @@ const ALaCarta = () => {
 
   const publicVideos = useMemo(() => visibleVideos(videos), [videos]);
 
+  /* Vídeos que el espectador dejó a medias (se relee al volver del reproductor) */
+  const progress = useMemo(
+    () => readAllProgress(),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [videos, requestedId],
+  );
+  const progressOf = useCallback(
+    (v: Video) => {
+      const saved = progress[v.id];
+      if (!saved || !v.durationSeconds) return 0;
+      return saved.seconds / v.durationSeconds;
+    },
+    [progress],
+  );
+
   const recent = useMemo(
     () =>
       [...publicVideos].sort(
@@ -204,6 +224,15 @@ const ALaCarta = () => {
   );
 
   const playable = useMemo(() => recent.filter((v) => !isVideoExpired(v)), [recent]);
+
+  const continueWatching = useMemo(
+    () =>
+      playable
+        .filter((v) => progress[v.id])
+        .sort((a, b) => progress[b.id].at - progress[a.id].at)
+        .slice(0, 12),
+    [playable, progress],
+  );
 
   const heroVideos = useMemo(() => {
     const featured = playable.filter((v) => v.featured);
@@ -425,19 +454,26 @@ const ALaCarta = () => {
               ) : (
                 <div className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                   {filtered.map((v) => (
-                    <VideoCard key={v.id} video={v} onOpen={openVideo} />
+                    <VideoCard key={v.id} video={v} onOpen={openVideo} progress={progressOf(v)} />
                   ))}
                 </div>
               )}
             </section>
           ) : (
             <>
-              <ContentRow title="Novedades" videos={recent.slice(0, 12)} onOpen={openVideo} />
+              <ContentRow
+                title="Continuar viendo"
+                videos={continueWatching}
+                onOpen={openVideo}
+                progressOf={progressOf}
+              />
+              <ContentRow title="Novedades" videos={recent.slice(0, 12)} onOpen={openVideo} progressOf={progressOf} />
               <ContentRow
                 title="Últimos días disponibles"
                 subtitle="Contenidos que dejarán de estar en A la Carta muy pronto"
                 videos={expiringSoon}
                 onOpen={openVideo}
+                progressOf={progressOf}
               />
               {categories.map((cat) => (
                 <ContentRow
@@ -445,6 +481,7 @@ const ALaCarta = () => {
                   title={cat}
                   videos={recent.filter((v) => v.category === cat)}
                   onOpen={openVideo}
+                  progressOf={progressOf}
                   onSeeAll={() => {
                     patchParams({ cat });
                     window.scrollTo({ top: 0, behavior: "smooth" });

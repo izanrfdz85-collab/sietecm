@@ -10,12 +10,16 @@ import {
 import Thumb from "./Thumb";
 import { EXPIRING_SOON_DAYS } from "./VideoCard";
 
-const ROTATE_MS = 8000;
+const ROTATE_MS = 14000;
+/* Tramo del vídeo que se reproduce como adelanto (segundos) */
+const PREVIEW_START = 4;
+const PREVIEW_END = 26;
 
 /** Destacado principal de A la Carta: imagen a sangre, título y llamada a la acción. */
 const HeroBanner = ({ videos, onOpen }: { videos: Video[]; onOpen: (v: Video) => void }) => {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [previewReady, setPreviewReady] = useState(false);
   const count = videos.length;
 
   useEffect(() => {
@@ -25,8 +29,16 @@ const HeroBanner = ({ videos, onOpen }: { videos: Video[]; onOpen: (v: Video) =>
     return () => clearInterval(id);
   }, [count, paused, index]);
 
+  useEffect(() => setPreviewReady(false), [index]);
+
   if (count === 0) return null;
   const current = videos[Math.min(index, count - 1)];
+  /* El adelanto solo se carga con ratón (no en móvil, para no gastar datos) y sin 'reducir movimiento' */
+  const canPreview =
+    !!current.url &&
+    typeof window !== "undefined" &&
+    window.matchMedia("(hover: hover)").matches &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const duration = formatDuration(current.durationSeconds);
   const left = daysUntilExpiry(current);
   const expiringSoon = left !== null && left >= 0 && left <= EXPIRING_SOON_DAYS;
@@ -43,12 +55,31 @@ const HeroBanner = ({ videos, onOpen }: { videos: Video[]; onOpen: (v: Video) =>
     >
       <div key={current.id} className="absolute inset-0 -z-10 animate-fade-in">
         <Thumb video={current} />
+        {canPreview && (
+          <video
+            src={`${current.url}#t=${PREVIEW_START}`}
+            muted
+            autoPlay
+            loop
+            playsInline
+            preload="metadata"
+            aria-hidden="true"
+            onPlaying={() => setPreviewReady(true)}
+            onTimeUpdate={(e) => {
+              if (e.currentTarget.currentTime > PREVIEW_END) e.currentTarget.currentTime = PREVIEW_START;
+            }}
+            className={cn(
+              "absolute inset-0 h-full w-full object-cover transition-opacity duration-1000",
+              previewReady ? "opacity-100" : "opacity-0",
+            )}
+          />
+        )}
       </div>
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-background via-background/55 to-background/5" />
       <div className="absolute inset-0 -z-10 bg-gradient-to-r from-background/90 via-background/40 to-transparent" />
 
-      <div className="shell pb-12 md:pb-20">
-        <div key={current.id} className="max-w-2xl animate-fade-in-up">
+      <div className="shell pb-14 md:pb-24">
+        <div key={current.id} className="max-w-3xl animate-fade-in-up">
           <div className="mb-4 flex flex-wrap items-center gap-2">
             <span className="badge-cat">Destacado</span>
             {current.category && <span className="label-museo text-foreground/75">{current.category}</span>}

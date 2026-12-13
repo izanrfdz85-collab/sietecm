@@ -22,6 +22,7 @@ const SECTION_IDS = ["envivo", "alacarta", "programacion", "noticias"];
 
 const Navbar = () => {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const navigate = useNavigate();
   const location = useLocation();
@@ -53,6 +54,14 @@ const Navbar = () => {
     });
     return () => observer.disconnect();
   }, [location.pathname]);
+
+  /* Cabecera transparente sobre el destacado y sólida al desplazarse */
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   /* Bloquea el scroll del body con el menú móvil abierto */
   useEffect(() => {
@@ -102,7 +111,12 @@ const Navbar = () => {
 
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-[60] border-b border-border bg-surface-deep/85 backdrop-blur-xl">
+      <header className={cn(
+          "fixed inset-x-0 top-0 z-[60] border-b transition-[background-color,border-color,backdrop-filter] duration-300 ease-brand",
+          scrolled || open
+            ? "border-border bg-surface-deep/90 backdrop-blur-xl"
+            : "border-transparent bg-gradient-to-b from-black/75 via-black/30 to-transparent",
+        )}>
         <nav
           className="shell flex h-20 items-center justify-between md:h-24"
           aria-label="Navegación principal"
