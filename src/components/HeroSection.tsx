@@ -76,11 +76,6 @@ const HeroSection = () => {
           key={slide.id}
           className="max-w-2xl animate-fade-in-up"
         >
-          <div className="mb-5 flex items-center gap-3">
-            <span className="h-2 w-2 rounded-full bg-primary" aria-hidden="true" />
-            <span className="label-museo text-foreground/75">LaSiete · Canal 07</span>
-          </div>
-
           {isLive && (
             <button
               type="button"
