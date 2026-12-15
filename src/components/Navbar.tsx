@@ -114,9 +114,12 @@ const Navbar = () => {
     <>
       <header className={cn(
           "fixed inset-x-0 top-0 z-[60] border-b bg-origin-border transition-[background-color,border-color,backdrop-filter] duration-300 ease-brand",
-          scrolled || open
-            ? "border-white/10 bg-surface-deep/55 backdrop-blur-lg"
-            : "border-transparent bg-gradient-to-b from-black/75 via-black/30 to-transparent",
+          open
+            ? "border-border bg-surface-deep/95 backdrop-blur-xl"
+            : scrolled
+              ? /* Sin backdrop-filter aquí: si no, la pastilla de cristal no puede desenfocar lo que hay detrás */
+                "border-white/10 bg-surface-deep/40"
+              : "border-transparent bg-gradient-to-b from-black/75 via-black/30 to-transparent",
         )}>
         <nav
           className="shell flex h-20 items-center justify-between md:h-24"

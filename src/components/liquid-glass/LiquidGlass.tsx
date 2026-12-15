@@ -125,10 +125,10 @@ const LiquidGlass = ({
   padding = "8px 16px",
   cornerRadius = 999,
   displacementScale = 45,
-  blurAmount = 0.0625,
-  saturation = 140,
+  blurAmount = 0.5,
+  saturation = 170,
   aberrationIntensity = 2,
-  tint = "rgba(255,255,255,0.06)",
+  tint = "linear-gradient(135deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.05) 55%, rgba(255,255,255,0.10) 100%)",
   style,
 }: LiquidGlassProps) => {
   const rawId = useId();
@@ -188,6 +188,7 @@ const LiquidGlass = ({
           className="absolute inset-0"
           style={{
             background: tint,
+            boxShadow: "inset 0 1px 0 rgba(255,255,255,0.28), inset 0 -1px 0 rgba(255,255,255,0.06)",
             filter: lens ? `url(#${filterId})` : undefined,
             backdropFilter: blur,
             WebkitBackdropFilter: blur,
