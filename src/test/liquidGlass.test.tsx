@@ -28,8 +28,14 @@ describe("LiquidGlass", () => {
     expect(supportsRefraction()).toBe(false);
   });
 
-  it("muestra el contenido con refracción y aplica el filtro SVG", () => {
+  const mockSize = (width: number, height: number) =>
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
+      width, height, x: 0, y: 0, top: 0, left: 0, right: width, bottom: height, toJSON: () => ({}),
+    });
+
+  it("muestra el contenido con refracción en formas casi cuadradas", () => {
     mockEnv(CHROME);
+    mockSize(120, 120);
     const { container } = render(
       <LiquidGlass>
         <button>Reproducir</button>
@@ -40,6 +46,18 @@ describe("LiquidGlass", () => {
     const warp = container.querySelector('span[style*="url(#"]') as HTMLElement | null;
     expect(warp).not.toBeNull();
     expect(warp!.style.filter).toMatch(/^url\(#lg-[A-Za-z0-9_-]+\)$/);
+  });
+
+  it("en barras anchas usa cristal esmerilado, sin filtro", () => {
+    mockEnv(CHROME);
+    mockSize(900, 56);
+    const { container } = render(
+      <LiquidGlass>
+        <button>Reproducir</button>
+      </LiquidGlass>,
+    );
+    expect(screen.getByRole("button", { name: "Reproducir" })).toBeTruthy();
+    expect(container.querySelector("svg filter")).toBeNull();
   });
 
   it("sin soporte muestra el cristal esmerilado sin filtro SVG", () => {

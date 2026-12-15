@@ -13,6 +13,7 @@ const AdminDirecto = () => {
   const save = useSaveSetting();
   const [isLive, setIsLive] = useState(false);
   const [embedUrl, setEmbedUrl] = useState("");
+  const [hlsUrl, setHlsUrl] = useState("");
   const [offlineMessage, setOfflineMessage] = useState("");
   const [schedule, setSchedule] = useState<ScheduleSlot[]>([]);
   const [dirty, setDirty] = useState(false);
@@ -21,6 +22,7 @@ const AdminDirecto = () => {
     if (!loading) {
       setIsLive(settings.live.isLive);
       setEmbedUrl(settings.live.embedUrl);
+      setHlsUrl(settings.live.hlsUrl ?? "");
       setOfflineMessage(settings.live.offlineMessage);
       setSchedule(settings.live.schedule);
       setDirty(false);
@@ -61,7 +63,7 @@ const AdminDirecto = () => {
 
   const handleSave = () => {
     save.mutate(
-      { key: "live", value: { isLive, embedUrl, offlineMessage, schedule } },
+      { key: "live", value: { isLive, embedUrl, hlsUrl: hlsUrl.trim(), offlineMessage, schedule } },
       {
         onSuccess: () => {
           toast.success("Cambios guardados");
@@ -89,11 +91,21 @@ const AdminDirecto = () => {
           {isLive && <span className="badge-live">● EN DIRECTO</span>}
         </label>
 
-        <Field label="URL del reproductor" hint="Acepta una URL de reproductor embebible de Twitch o YouTube.">
-          <Input value={embedUrl} onChange={(e) => markDirty(setEmbedUrl)(e.target.value)} placeholder="https://player.twitch.tv/?channel=..." />
+        <Field
+          label="Dirección HLS (reproductor propio)"
+          hint="Opcional. Si pegas aquí una dirección .m3u8, el directo se verá en el reproductor de la web, con su diseño, en lugar del de Twitch, Kick o YouTube."
+        >
+          <Input value={hlsUrl} onChange={(e) => markDirty(setHlsUrl)(e.target.value)} placeholder="https://.../directo.m3u8" />
         </Field>
 
-        {embedUrl && (
+        <Field
+          label="URL del reproductor embebido"
+          hint="Se usa cuando no hay dirección HLS. Acepta Twitch, Kick (https://player.kick.com/tu-canal) o YouTube."
+        >
+          <Input value={embedUrl} onChange={(e) => markDirty(setEmbedUrl)(e.target.value)} placeholder="https://player.kick.com/tu-canal" />
+        </Field>
+
+        {embedUrl && !hlsUrl.trim() && (
           <div className="aspect-video media-frame overflow-hidden">
             <iframe src={embedUrl} title="Vista previa del directo" className="w-full h-full" allowFullScreen />
           </div>

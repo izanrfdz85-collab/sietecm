@@ -65,6 +65,8 @@ interface VideoPlayerProps {
   progressKey?: string;
   /** Siguiente contenido: al terminar se ofrece con cuenta atrás. */
   nextUp?: NextUp;
+  /** Emisión en directo (HLS): sin barra de tiempo ni saltos, con indicador EN DIRECTO. */
+  live?: boolean;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -218,6 +220,13 @@ const CaptionsButton = () => {
 /* -------------------------------------------------------------------------- */
 /* Tiempo y barra de progreso                                                  */
 /* -------------------------------------------------------------------------- */
+
+const LiveBadge = () => (
+  <span className="ml-2 inline-flex select-none items-center gap-2 whitespace-nowrap text-[0.8125rem] font-semibold uppercase tracking-[0.08em] text-white">
+    <span className="h-2 w-2 animate-pulse-soft rounded-full bg-destructive" />
+    En directo
+  </span>
+);
 
 const Clock = () => {
   const time = useMediaState("currentTime");
@@ -487,7 +496,7 @@ const StartOverlay = () => {
   );
 };
 
-const ErrorOverlay = ({ onRetry }: { onRetry: () => void }) => {
+const ErrorOverlay = ({ onRetry, live }: { onRetry: () => void; live?: boolean }) => {
   const error = useMediaState("error");
   if (!error) return null;
   return (
@@ -497,7 +506,9 @@ const ErrorOverlay = ({ onRetry }: { onRetry: () => void }) => {
     >
       <AlertTriangle size={36} strokeWidth={1.5} className="text-destructive" />
       <div className="space-y-1">
-        <p className="text-base font-semibold text-white">No se ha podido reproducir el vídeo</p>
+        <p className="text-base font-semibold text-white">
+          {live ? "La emisión no está disponible ahora mismo" : "No se ha podido reproducir el vídeo"}
+        </p>
         <p className="mx-auto max-w-xs text-sm text-white/65">
           Comprueba tu conexión y vuelve a intentarlo. Si el problema continúa, recarga la página.
         </p>
@@ -625,6 +636,7 @@ const VideoPlayer = ({
   subtitlesUrl,
   progressKey,
   nextUp,
+  live = false,
 }: VideoPlayerProps) => {
   const player = useRef<MediaPlayerInstance>(null);
   const [attempt, setAttempt] = useState(0);
@@ -633,7 +645,7 @@ const VideoPlayer = ({
   const lastSaved = useRef(0);
 
   /* Clave estable: la URL firmada cambia en cada carga, así que se descarta la query */
-  const storageKey = progressKey ?? (youtubeId ? `yt:${youtubeId}` : src?.split("?")[0]) ?? null;
+  const storageKey = live ? null : (progressKey ?? (youtubeId ? `yt:${youtubeId}` : src?.split("?")[0]) ?? null);
 
   /* Fachada de YouTube: no se monta el iframe hasta que se pide */
   const [ytActive, setYtActive] = useState(!!autoPlay);
@@ -665,7 +677,11 @@ const VideoPlayer = ({
     );
   }
 
-  const source = youtubeId ? `youtube/${youtubeId}` : (src ?? "");
+  const source = live
+    ? { src: src ?? "", type: "application/x-mpegurl" as const }
+    : youtubeId
+      ? `youtube/${youtubeId}`
+      : (src ?? "");
 
   const handleCanPlay = () => {
     if (restored.current || !storageKey) return;
@@ -705,6 +721,8 @@ const VideoPlayer = ({
       src={source}
       title={title}
       autoPlay={autoPlay || (!!youtubeId && ytActive)}
+      streamType={live ? "live" : "on-demand"}
+      muted={live && !!autoPlay}
       playsInline
       crossOrigin
       onCanPlay={handleCanPlay}
@@ -733,6 +751,8 @@ const VideoPlayer = ({
       <Gesture className="absolute inset-0 z-[5]" event="pointerup" action="toggle:paused" />
       <Gesture className="absolute inset-0 z-[5]" event="pointerup" action="toggle:controls" />
       <Gesture className="absolute inset-0 z-[5]" event="dblpointerup" action="toggle:fullscreen" />
+      {!live && (
+        <>
       <Gesture
         className="group/g absolute inset-y-0 left-0 z-[6] flex w-1/4 items-center justify-center"
         event="dblpointerup"
@@ -747,12 +767,14 @@ const VideoPlayer = ({
       >
         <SeekFlash>+10 s</SeekFlash>
       </Gesture>
+        </>
+      )}
 
       <Captions className="absolute inset-0 bottom-3 z-10 select-none transition-[bottom] duration-200 ease-brand group-data-[controls]:bottom-24 [--cue-bg-color:rgb(0_0_0/0.75)] [--cue-border-radius:6px] [--cue-font-size:clamp(14px,2.6vw,26px)]" />
 
       <BufferingSpinner />
       <StartOverlay />
-      <ErrorOverlay onRetry={() => setAttempt((a) => a + 1)} />
+      <ErrorOverlay live={live} onRetry={() => setAttempt((a) => a + 1)} />
       {nextUp && <NextUpOverlay next={nextUp} />}
       {resumedAt !== null && <ResumeNotice at={resumedAt} onRestart={restart} />}
 
@@ -768,22 +790,28 @@ const VideoPlayer = ({
 
         {/* Controles centrales (solo pantallas táctiles) */}
         <Controls.Group className="pointer-events-none hidden items-center justify-center gap-8 [@media(pointer:coarse)]:flex">
-          <span className="pointer-events-auto">
-            <SkipButton seconds={-10} size="lg" />
-          </span>
+          {!live && (
+            <span className="pointer-events-auto">
+              <SkipButton seconds={-10} size="lg" />
+            </span>
+          )}
           <span className="pointer-events-auto">
             <PlayPauseButton size="xl" />
           </span>
-          <span className="pointer-events-auto">
-            <SkipButton seconds={10} size="lg" />
-          </span>
+          {!live && (
+            <span className="pointer-events-auto">
+              <SkipButton seconds={10} size="lg" />
+            </span>
+          )}
         </Controls.Group>
 
         {/* Barra inferior: progreso y botonera flotante de cristal */}
         <Controls.Group className="pointer-events-none flex flex-col items-center gap-1 bg-gradient-to-t from-black/70 via-black/30 to-transparent px-3 pb-3 pt-14 sm:pb-5">
-          <div className="pointer-events-auto w-[min(100%,60rem)]">
-            <ProgressBar />
-          </div>
+          {!live && (
+            <div className="pointer-events-auto w-[min(100%,60rem)]">
+              <ProgressBar />
+            </div>
+          )}
           <LiquidGlass
             className="pointer-events-auto w-[min(100%,60rem)]"
             padding="2px 8px"
@@ -794,14 +822,18 @@ const VideoPlayer = ({
               <div className="[@media(pointer:coarse)]:hidden">
                 <PlayPauseButton />
               </div>
-              <div className="hidden sm:block [@media(pointer:coarse)]:hidden">
-                <SkipButton seconds={-10} />
-              </div>
-              <div className="hidden sm:block [@media(pointer:coarse)]:hidden">
-                <SkipButton seconds={10} />
-              </div>
+              {!live && (
+                <>
+                  <div className="hidden sm:block [@media(pointer:coarse)]:hidden">
+                    <SkipButton seconds={-10} />
+                  </div>
+                  <div className="hidden sm:block [@media(pointer:coarse)]:hidden">
+                    <SkipButton seconds={10} />
+                  </div>
+                </>
+              )}
               <VolumeControls />
-              <Clock />
+              {live ? <LiveBadge /> : <Clock />}
               <div className="ml-auto flex items-center">
                 <CaptionsButton />
                 <SettingsMenu />

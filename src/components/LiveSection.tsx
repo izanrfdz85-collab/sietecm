@@ -1,5 +1,6 @@
 import { Clock, Radio } from "lucide-react";
 import { Reveal, SectionHeading } from "@/components/StateBlocks";
+import VideoPlayer from "@/components/VideoPlayer";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { useNowPlaying } from "@/hooks/useNowPlaying";
 import { cn } from "@/lib/utils";
@@ -19,7 +20,8 @@ const withParents = (url: string) => {
 
 const LiveSection = () => {
   const { settings } = useSiteSettings();
-  const { isLive, embedUrl, offlineMessage, schedule } = settings.live;
+  const { isLive, embedUrl, hlsUrl, offlineMessage, schedule } = settings.live;
+  const ownPlayer = !!hlsUrl?.trim();
   const siteName = settings.general.siteName || "LaSiete";
   const { current, upcoming } = useNowPlaying(schedule);
 
@@ -52,7 +54,11 @@ const LiveSection = () => {
             )}
           >
             {/* Señal */}
-            {isLive && embedUrl ? (
+            {isLive && ownPlayer ? (
+              <div className="media-frame aspect-video w-full !transform-none bg-black shadow-float">
+                <VideoPlayer live src={hlsUrl.trim()} title={current?.title ?? siteName} autoPlay />
+              </div>
+            ) : isLive && embedUrl ? (
               <div className="media-frame aspect-video w-full !transform-none shadow-float">
                 <iframe
                   src={withParents(embedUrl)}

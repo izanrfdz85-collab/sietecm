@@ -28,6 +28,8 @@ export interface ScheduleSlot {
 export interface LiveSettings {
   isLive: boolean;
   embedUrl: string;
+  /** Dirección HLS (.m3u8): si se rellena, el directo se ve en el reproductor propio de la web. */
+  hlsUrl: string;
   offlineMessage: string;
   schedule: ScheduleSlot[];
 }
@@ -150,6 +152,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   live: {
     isLive: true,
     embedUrl: "https://player.twitch.tv/?channel=casmedia_",
+    hlsUrl: "",
     offlineMessage: "Ahora mismo no hay emisión en directo.",
     schedule: [],
   },

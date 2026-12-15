@@ -113,7 +113,7 @@ const Navbar = () => {
   return (
     <>
       <header className={cn(
-          "fixed inset-x-0 top-0 z-[60] border-b transition-[background-color,border-color,backdrop-filter] duration-300 ease-brand",
+          "fixed inset-x-0 top-0 z-[60] border-b bg-origin-border transition-[background-color,border-color,backdrop-filter] duration-300 ease-brand",
           scrolled || open
             ? "border-white/10 bg-surface-deep/55 backdrop-blur-lg"
             : "border-transparent bg-gradient-to-b from-black/75 via-black/30 to-transparent",

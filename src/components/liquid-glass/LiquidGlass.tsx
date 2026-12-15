@@ -9,8 +9,8 @@
  * se coloca en el flujo normal de la página en lugar de posicionarse con top/left 50%,
  * se elimina la elasticidad que movía el elemento hacia el cursor (incómoda en una barra
  * de controles), el contenido hereda la tipografía de la web y la refracción solo se
- * activa en navegadores que la soportan (Chromium de escritorio). En el resto se muestra
- * el mismo cristal esmerilado, sin distorsión.
+ * activa en navegadores que la soportan (Chromium de escritorio) y en formas casi cuadradas.
+ * En el resto se muestra el mismo cristal esmerilado, sin distorsión.
  */
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
@@ -156,6 +156,10 @@ const LiquidGlass = ({
     return () => ro.disconnect();
   }, [refraction]);
 
+  /* El mapa de refracción solo queda bien en formas casi cuadradas; en barras anchas
+     produciría un rectángulo de bordes duros, así que ahí se usa cristal esmerilado. */
+  const lens = refraction && size.width / Math.max(size.height, 1) < 3.2;
+
   const blur = `blur(${4 + blurAmount * 32}px) saturate(${saturation}%)`;
 
   return (
@@ -168,7 +172,7 @@ const LiquidGlass = ({
         ...style,
       }}
     >
-      {refraction && (
+      {lens && (
         <GlassFilter
           id={filterId}
           width={size.width}
@@ -184,7 +188,7 @@ const LiquidGlass = ({
           className="absolute inset-0"
           style={{
             background: tint,
-            filter: refraction ? `url(#${filterId})` : undefined,
+            filter: lens ? `url(#${filterId})` : undefined,
             backdropFilter: blur,
             WebkitBackdropFilter: blur,
           }}
