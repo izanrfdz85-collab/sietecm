@@ -83,7 +83,7 @@ const formatTime = (value: number) => {
 };
 
 const iconBtn =
-  "flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white outline-none transition-colors duration-150 hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-primary sm:h-11 sm:w-11";
+  "flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white outline-none transition-[background-color,transform,color] duration-150 ease-brand hover:bg-white/15 active:scale-90 focus-visible:ring-2 focus-visible:ring-primary sm:h-11 sm:w-11";
 
 /* -------------------------------------------------------------------------- */
 /* Botones                                                                     */
@@ -99,6 +99,7 @@ const PlayPauseButton = ({ size = "md" }: { size?: "md" | "xl" }) => {
     <button
       type="button"
       aria-label={label}
+      title={label}
       onClick={() => (paused || ended ? remote.play() : remote.pause())}
       className={cn(
         iconBtn,
@@ -123,6 +124,7 @@ const SkipButton = ({ seconds, size = "md" }: { seconds: -10 | 10; size?: "md" |
     <button
       type="button"
       aria-label={seconds < 0 ? "Retroceder 10 segundos" : "Adelantar 10 segundos"}
+      title={seconds < 0 ? "Retroceder 10 s" : "Adelantar 10 s"}
       onClick={() => {
         const max = Number.isFinite(duration) && duration > 0 ? duration : Infinity;
         remote.seek(Math.min(max, Math.max(0, time + seconds)));
@@ -145,6 +147,7 @@ const VolumeControls = () => {
       <button
         type="button"
         aria-label={muted ? "Activar sonido" : "Silenciar"}
+        title={muted ? "Activar sonido (m)" : "Silenciar (m)"}
         onClick={() => (muted ? remote.unmute() : remote.mute())}
         className={iconBtn}
       >
@@ -172,6 +175,7 @@ const FullscreenButton = () => {
     <button
       type="button"
       aria-label={active ? "Salir de pantalla completa" : "Pantalla completa"}
+      title={active ? "Salir de pantalla completa (f)" : "Pantalla completa (f)"}
       onClick={() => (active ? remote.exitFullscreen() : remote.enterFullscreen())}
       className={iconBtn}
     >
@@ -189,6 +193,7 @@ const PipButton = () => {
     <button
       type="button"
       aria-label={active ? "Salir de imagen en imagen" : "Imagen en imagen"}
+      title="Imagen en imagen"
       onClick={() => (active ? remote.exitPictureInPicture() : remote.enterPictureInPicture())}
       className={cn(iconBtn, "hidden sm:flex", active && "text-primary")}
     >
@@ -207,6 +212,7 @@ const CaptionsButton = () => {
     <button
       type="button"
       aria-label={on ? "Desactivar subtítulos" : "Activar subtítulos"}
+      title={on ? "Desactivar subtítulos (c)" : "Activar subtítulos (c)"}
       aria-pressed={on}
       onClick={() => remote.toggleCaptions()}
       className={cn(iconBtn, "relative", on && "text-primary")}
@@ -220,6 +226,42 @@ const CaptionsButton = () => {
 /* -------------------------------------------------------------------------- */
 /* Tiempo y barra de progreso                                                  */
 /* -------------------------------------------------------------------------- */
+
+const TitleBar = ({ title }: { title?: string }) => {
+  const paused = useMediaState("paused");
+  const started = useMediaState("started");
+  const visible = !!title && (paused || !started);
+  return (
+    <Controls.Group
+      className={cn(
+        "bg-gradient-to-b from-black/70 to-transparent px-4 pb-12 pt-3 transition-opacity duration-300 ease-brand sm:px-6",
+        visible ? "opacity-100" : "opacity-0",
+      )}
+    >
+      {title && (
+        <p className="line-clamp-1 text-sm font-semibold tracking-tight text-white sm:text-lg">{title}</p>
+      )}
+    </Controls.Group>
+  );
+};
+
+/** Indicador central de pausa (el clic en cualquier punto reanuda). */
+const PausedOverlay = () => {
+  const paused = useMediaState("paused");
+  const started = useMediaState("started");
+  const ended = useMediaState("ended");
+  const error = useMediaState("error");
+  if (!paused || !started || ended || error) return null;
+  return (
+    <div className="pointer-events-none absolute inset-0 z-10 hidden items-center justify-center animate-fade-in [@media(pointer:fine)]:flex">
+      <LiquidGlass padding="0" cornerRadius={999} displacementScale={45} className="shadow-glow">
+        <span className="flex h-[4.5rem] w-[4.5rem] items-center justify-center text-white">
+          <Play size={30} className="ml-1 fill-current" />
+        </span>
+      </LiquidGlass>
+    </div>
+  );
+};
 
 const LiveBadge = () => (
   <span className="ml-2 inline-flex select-none items-center gap-2 whitespace-nowrap text-[0.8125rem] font-semibold uppercase tracking-[0.08em] text-white">
@@ -370,6 +412,7 @@ const SettingsMenu = () => {
         type="button"
         onClick={() => (open ? close() : setOpen(true))}
         aria-label="Ajustes"
+        title="Ajustes"
         aria-haspopup="menu"
         aria-expanded={open}
         className={iconBtn}
@@ -386,7 +429,7 @@ const SettingsMenu = () => {
         <div
           ref={menuRef}
           role="menu"
-          className="absolute bottom-28 right-3 z-40 w-60 overflow-hidden rounded-xl border border-white/10 bg-neutral-950/95 p-1.5 shadow-2xl backdrop-blur-xl sm:right-[max(1.5rem,calc((100%-60rem)/2+0.75rem))]"
+          className="absolute bottom-24 right-3 z-40 w-64 overflow-hidden rounded-2xl border border-white/15 bg-black/55 p-1.5 shadow-[0_16px_48px_rgba(0,0,0,0.5)] backdrop-blur-2xl backdrop-saturate-150 sm:bottom-28 sm:right-[max(1.5rem,calc((100%-56rem)/2+0.75rem))]"
         >
           {page === "main" && (
             <>
@@ -488,8 +531,8 @@ const StartOverlay = () => {
   const error = useMediaState("error");
   if (started || !canPlay || error) return null;
   return (
-    <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-black/25">
-      <span className="pointer-events-auto">
+    <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-[radial-gradient(ellipse_at_center,rgb(0_0_0/0.15),rgb(0_0_0/0.55))]">
+      <span className="pointer-events-auto rounded-full ring-8 ring-primary/25 transition-shadow duration-300 hover:ring-primary/40">
         <PlayPauseButton size="xl" />
       </span>
     </div>
@@ -722,6 +765,7 @@ const VideoPlayer = ({
       title={title}
       autoPlay={autoPlay || (!!youtubeId && ytActive)}
       streamType={live ? "live" : "on-demand"}
+      controlsDelay={3000}
       muted={live && !!autoPlay}
       playsInline
       crossOrigin
@@ -774,19 +818,14 @@ const VideoPlayer = ({
 
       <BufferingSpinner />
       <StartOverlay />
+      <PausedOverlay />
       <ErrorOverlay live={live} onRetry={() => setAttempt((a) => a + 1)} />
       {nextUp && <NextUpOverlay next={nextUp} />}
       {resumedAt !== null && <ResumeNotice at={resumedAt} onRestart={restart} />}
 
       <Controls.Root className="pointer-events-none absolute inset-0 z-20 flex flex-col justify-between opacity-0 transition-opacity duration-200 ease-brand data-[visible]:opacity-100">
-        {/* Título */}
-        <Controls.Group className="bg-gradient-to-b from-black/70 to-transparent px-4 pb-10 pt-3 sm:px-5">
-          {title && (
-            <p className="line-clamp-1 text-sm font-semibold tracking-tight text-white/95 sm:text-base">
-              {title}
-            </p>
-          )}
-        </Controls.Group>
+        {/* Título: solo en pausa o antes de empezar, para no tapar el vídeo */}
+        <TitleBar title={title} />
 
         {/* Controles centrales (solo pantallas táctiles) */}
         <Controls.Group className="pointer-events-none hidden items-center justify-center gap-8 [@media(pointer:coarse)]:flex">
@@ -806,14 +845,14 @@ const VideoPlayer = ({
         </Controls.Group>
 
         {/* Barra inferior: progreso y botonera flotante de cristal */}
-        <Controls.Group className="pointer-events-none flex flex-col items-center gap-1 bg-gradient-to-t from-black/70 via-black/30 to-transparent px-3 pb-3 pt-14 sm:pb-5">
+        <Controls.Group className="pointer-events-none flex flex-col items-center gap-1 bg-gradient-to-t from-black/60 via-black/20 to-transparent px-3 pb-3 pt-14 sm:pb-5">
           {!live && (
-            <div className="pointer-events-auto w-[min(100%,60rem)]">
+            <div className="pointer-events-auto w-[min(100%,56rem)]">
               <ProgressBar />
             </div>
           )}
           <LiquidGlass
-            className="pointer-events-auto w-[min(100%,60rem)]"
+            className="pointer-events-auto w-[min(100%,56rem)]"
             padding="2px 8px"
             cornerRadius={999}
             displacementScale={40}
